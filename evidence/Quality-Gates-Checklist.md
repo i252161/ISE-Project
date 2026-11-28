@@ -61,16 +61,16 @@
 | 1 | Requirement IDs linked | ☑ | `slices/S-01-availability.md` | FR-03 (AC1, AC3), BR-17, RG-42, DL-36, DL-41 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-01-availability.md` | One criterion (invalid entry rejected, previous value kept) is marked "proposed" in the slice card; the API contract records it as approved E-03 behaviour |
 | 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `decision-log.md` DL-36, DL-41 | |
-| 2 | Core behaviour checked by a team member | ☑ | `Test-Evidence.md` S-01 rows; Workflow log row 6 | Rehan ran the app in two browsers on 2026-11-28 |
+| 2 | Core behaviour checked by a team member | ☑ | `Test-Evidence.md` S-01 rows; Workflow log rows 7 and 8 | Rehan ran the app in two browsers on 2026-11-28 |
 | 2 | Important negative cases checked | ☑ | `Test-Evidence.md` S-01 rows | 24.5, 1.25, text rejected; previous value kept; no session gives 401 |
 | 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☑ | `Test-Evidence.md` S-01 rows | BVA -0.5, 0, 0.5, 23.5, 24, 24.5; EP 1.25, text, blank |
 | 3 | Boundary check (dependency-cruiser) passes | ☑ | Output below | |
 | 3 | Only the 11 agreed backend modules/interfaces used | ☑ | `git status` / diff | New code only in `planning-core/availability/`, `api-layer/availability/`, `data-access/availability.ts`; no new module |
 | 3 | No prohibited technology (agent.md §7.1) | ☑ | `git status` | No `package.json` or lock file change; Vitest only |
 | 3 | Only the Data Access Layer touches PostgreSQL | ☑ | Code read by Rehan | SQL only in `data-access/availability.ts`; API Layer imports only `sessions` from data-access |
-| 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log row 6 | No design change. Note: `App.tsx` and `buildApp` (clock option) were edited beyond the marked line; recorded in the log |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log rows 7 and 8 | No design change. Note: `App.tsx` and `buildApp` (clock option) were edited beyond the marked line; recorded in the log |
 | 4 | Previously accepted slices re-checked | ☑ | Output below | Full server suite after S-01: 5 files, 41 tests passed (31 earlier tests included) |
-| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet. No new migration was needed |
+| 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #6 (merged) | PR #6 merged into `main`. Run by Rehan on `main` at `04c9566` (includes S-01), 2026-11-28: server tests 13 files, 113 tests passed; `check:boundaries` no violations (57 modules, 125 dependencies). No new migration was needed |
 
 Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 
@@ -171,3 +171,31 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Any design change recorded in the ADR or decision log | ☑ | `decision-log.md` DL-59; `api-contract.md` §4 notes | |
 | 4 | Previously accepted slices re-checked | ☐ | | Whole suite passes (62 of 62, 5 of 5 runs); tick after review |
 | 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Tick after merge |
+
+## Record: S-14 Subtasks
+
+**Slice:** S-14 Subtasks **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-14-subtasks.md` | What the Student can do is stated |
+| 1 | Requirement IDs linked | ☑ | `slices/S-14-subtasks.md` | FR-15 (AC1-AC9), BR-20, DL-41 |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-14-subtasks.md` | The card says "latest save wins" for FR-15-AC9; the build follows `api-contract.md` §1.1 and ADR-002 rule 8 (409 VERSION_CONFLICT, nothing lost silently). Recorded in Workflow log row 10 |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `plan.md` (searched for "S-14", 2026-11-28); `decision-log.md` DL-41 | No open decision about S-14 found: the search shows no S-14 line before the slice table (line 260). The only block, "E-05 not built", is cleared because E-05 is merged. The title limit is decided in DL-41. Rehan did not read the whole of §4 line by line |
+| 2 | Core behaviour checked by a team member | ☑ | `Test-Evidence.md` S-14 rows; Workflow log row 10 | Rehan ran the app in the browser on 2026-11-28, including the two-tab conflict |
+| 2 | Important negative cases checked | ☑ | `Test-Evidence.md` S-14 rows | Spaces-only title, missing version, stale PATCH and DELETE (409), no session (401), another Student's subtask (404) |
+| 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☑ | `Test-Evidence.md` S-14 rows | Title BVA 0, 1, 200, 201 characters (automated tests). The 201-character case was not run in the browser |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | Output below | |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | `git status` | New code only in `planning-core/subtasks/`, `api-layer/subtasks/`, `data-access/subtasks.ts`; no new module |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | `git status` | No `package.json`, lock file or `.dependency-cruiser.cjs` change |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | Code read by Rehan | SQL only in `data-access/subtasks.ts` and `data-access/assignments.ts`; Planning Core imports data-access; API Layer imports Planning Core |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log row 10 | No design change. Note: existing E-05 files were edited beyond the marked line to add `subtaskTotal`, `subtaskCompleted` and detail `subtasks`; recorded in the log |
+| 4 | Previously accepted slices re-checked | ☑ | Test-Evidence.md row "S-14 / regression (server suite)" | Full server suite after S-14: 14 files, 123 tests passed (113 earlier tests included) |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet. No new migration was needed |
+
+Gate 3 command output (run by Rehan, 2026-11-28, Windows):
+
+    > npm --prefix server run check:boundaries
+    > depcruise src --config .dependency-cruiser.cjs
+    WARNING: You're running a globally installed dependency-cruiser. (warning only, not a violation)
+    ✔ no dependency violations found (61 modules, 137 dependencies cruised)
