@@ -191,7 +191,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Only the Data Access Layer touches PostgreSQL | ☑ | Code read by Rehan | SQL only in `data-access/subtasks.ts` and `data-access/assignments.ts`; Planning Core imports data-access; API Layer imports Planning Core |
 | 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log row 12 | No design change. Note: existing E-05 files were edited beyond the marked line to add `subtaskTotal`, `subtaskCompleted` and detail `subtasks`; recorded in the log |
 | 4 | Previously accepted slices re-checked | ☑ | Test-Evidence.md row "S-14 / regression (server suite)" | Full server suite after S-14: 14 files, 123 tests passed (113 earlier tests included) |
-| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet. No new migration was needed |
+| 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #19 (merged) | Merged into `main` (merge commit `63649ed`, 2026-11-28). Run by Rehan on `main` after `git pull`, 2026-11-28, Windows: server tests 14 files, 123 tests passed; `check:boundaries` no violations (61 modules, 137 dependencies); client build succeeded. No new migration was needed. Reviewer decision (Accept / Revise / Reject) to be recorded by Subhan in Workflow log row 12 |
 
 Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 
@@ -199,6 +199,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
     > depcruise src --config .dependency-cruiser.cjs
     WARNING: You're running a globally installed dependency-cruiser. (warning only, not a violation)
     ✔ no dependency violations found (61 modules, 137 dependencies cruised)
+
 ## Record: S-03 See when to start each assignment
 
 **Slice:** S-03 **plan.md version:** v03
@@ -240,4 +241,3 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Any design change recorded in the ADR or decision log | ☑ | `docs/design/api-contract.md` §1.1 | No design change; a report records activity without changing the version, as the contract already says |
 | 4 | Previously accepted slices re-checked | ☑ | `Test-Evidence.md`, row "S-07 / regression" | 99 of 99 after merging `main` into S-07 and again on `main` |
 | 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #14, `5de2db4` | No new migration; the tests apply every migration to an empty database. Merged without a peer review |
-
