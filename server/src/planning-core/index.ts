@@ -27,6 +27,8 @@ export type { RemainingHoursReport, SubmitRemainingHoursResult } from './remaini
 // [S-09] Course-balance & start-by warning exports
 // [S-10] Manual deadline exports
 // [S-14] Subtasks exports
+export { createSubtask, deleteSubtask, listSubtasks, patchSubtask, validateTitle } from './subtasks/index';
+export type { Subtask, SubtaskResult } from './subtasks/index';
 // [S-15] Study timer exports
 // [S-16] Search, filter & sort exports
 // [S-19] Recurring weekly availability baseline exports

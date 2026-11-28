@@ -1,4 +1,4 @@
-import { assignmentReads, type AssignmentRecord } from '../../data-access/index';
+import { assignmentReads, subtaskQueries, type AssignmentRecord } from '../../data-access/index';
 
 /**
  * E-05 assignment list and detail (read-only). Field names follow api-contract.md §4.
@@ -21,6 +21,8 @@ export interface AssignmentListItem {
   effectiveEffortHours: number | null;
   startBy: string | null;
   planningState: string | null;
+  subtaskTotal: number;
+  subtaskCompleted: number;
   isSample: boolean;
   version: number;
 }
@@ -84,6 +86,8 @@ function toListItem(a: AssignmentRecord): AssignmentListItem {
     effectiveEffortHours: effectiveEffortHours(a),
     startBy: null, // [S-03] start-by date
     planningState: null, // [S-03] planning state
+    subtaskTotal: a.subtaskTotal,
+    subtaskCompleted: a.subtaskCompleted,
     isSample: a.isSample,
     version: a.version
   };
@@ -105,6 +109,14 @@ export async function getAssignmentDetail(studentId: string, assignmentId: strin
   if (!a) {
     return null;
   }
+  const subtaskRows = await subtaskQueries.listForAssignment(studentId, assignmentId);
+  const subtasks = subtaskRows?.map((row) => ({
+    id: row.id,
+    title: row.title,
+    isCompleted: row.isCompleted,
+    position: row.position,
+    version: row.version
+  })) ?? [];
   return {
     ...toListItem(a),
     description: a.description,
@@ -117,7 +129,7 @@ export async function getAssignmentDetail(studentId: string, assignmentId: strin
     // --- Slice-owned parts of the detail (one line per slice, DL-55; null = not built yet) ---
     planning: null, // [S-03] start-by / shortage / unknown availability
     allocation: null, // [S-04] suggested allocation and overrides
-    subtasks: null, // [S-14] subtasks
+    subtasks, // [S-14] subtasks
     timer: null, // [S-15] study timer summary
     warnings: null // [S-09] possible-imbalance and 3-day advisory
   };
