@@ -3,6 +3,7 @@ import { createAssignmentReads } from './assignments';
 import { runMigrations } from './migrate';
 import { createSessions } from './sessions';
 import { createAvailability } from './availability';
+import { createSubtaskQueries } from './subtasks';
 
 let pool: Pool | null = null;
 
@@ -33,6 +34,9 @@ export const sessions = createSessions(() => getPool());
 
 // --- S-01 availability data access (DL-55 marked line) ---
 export const availability = createAvailability(() => getPool());
+
+// [S-14] Subtask data access (DL-55 marked line)
+export const subtaskQueries = createSubtaskQueries(() => getPool());
 
 // [S-03] Start-by date & manual effort queries
 export { startByQueries } from './start-by/queries';
