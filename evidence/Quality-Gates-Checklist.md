@@ -48,7 +48,7 @@
 | Main end-to-end flows work | ☐ | | |
 | Promised (committed) scope is demonstrable | ☐ | | |
 | Important edge cases checked | ☐ | | |
-| Selected NFRs measured (for example NFR-01 timing, NFR-04 onboarding), with actual values recorded | ☐ | | |
+| Selected NFRs measured (for example NFR-01 timing, NFR-04 onboarding), with actual values recorded | ☑ | `Test-Evidence.md`, rows "NFR-01-AC1" and "NFR-04-AC1" | NFR-01: slowest 585 ms against a 3 s limit, 56 assignments, Vite dev server. NFR-04: one valid unaided run of 1 min 15 s against a 5 min limit; the first run (1 min 5 s) is not valid because help was given. Small sample, one person per run. NFR-02 and NFR-03 were not measured here |
 | Critical failures resolved, or listed as known issues | ☐ | | |
 
 ## Record: S-01 Enter daily study availability
