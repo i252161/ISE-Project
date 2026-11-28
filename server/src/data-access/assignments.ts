@@ -16,6 +16,8 @@ export interface AssignmentRecord {
   lastActivityAt: Date | null;
   latestReportHours: number | null;
   latestReportAt: Date | null;
+  subtaskTotal: number;
+  subtaskCompleted: number;
   isSample: boolean;
   version: number;
 }
@@ -35,6 +37,8 @@ interface Row {
   last_activity_at: Date | null;
   latest_report_hours: string | null;
   latest_report_at: Date | null;
+  subtask_total: number;
+  subtask_completed: number;
   is_sample: boolean;
   version: number;
 }
@@ -45,6 +49,8 @@ const SELECT = `
          a.official_deadline::text AS official_deadline, a.student_deadline::text AS student_deadline,
          a.status, a.submission_status, a.effort_hours::text AS effort_hours, a.effort_updated_at,
          a.last_activity_at, r.remaining_hours::text AS latest_report_hours, r.reported_at AS latest_report_at,
+         COALESCE(st.subtask_total, 0) AS subtask_total,
+         COALESCE(st.subtask_completed, 0) AS subtask_completed,
          a.is_sample, a.version
     FROM assignments a
     JOIN courses c ON c.id = a.course_id
@@ -55,6 +61,12 @@ const SELECT = `
        ORDER BY reported_at DESC, created_at DESC
        LIMIT 1
     ) r ON true
+   LEFT JOIN LATERAL (
+      SELECT count(*)::int AS subtask_total,
+             count(*) FILTER (WHERE is_completed)::int AS subtask_completed
+        FROM subtasks
+       WHERE assignment_id = a.id
+   ) st ON true
    WHERE a.student_id = $1`;
 
 function toRecord(row: Row): AssignmentRecord {
@@ -73,6 +85,8 @@ function toRecord(row: Row): AssignmentRecord {
     lastActivityAt: row.last_activity_at,
     latestReportHours: row.latest_report_hours === null ? null : Number(row.latest_report_hours),
     latestReportAt: row.latest_report_at,
+    subtaskTotal: row.subtask_total,
+    subtaskCompleted: row.subtask_completed,
     isSample: row.is_sample,
     version: row.version
   };
