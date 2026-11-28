@@ -27,10 +27,17 @@ export { submitRemainingHours, validateRemainingHoursBody } from './remaining-ho
 export type { RemainingHoursReport, SubmitRemainingHoursResult } from './remaining-hours/service';
 // [S-08] Assignment status exports
 // [S-09] Course-balance & start-by warning exports
+export { calculateBalanceWarnings, activityWithinDays, calendarDayDistance, daysWithoutActivity } from './balance-warnings/rules';
+export { getBalanceWarnings, toKarachiDay } from './balance-warnings/service';
+export type { BalanceWarning, BalanceWarningType, WarningAssignmentInput } from './balance-warnings/rules';
 // [S-10] Manual deadline exports
+export { setStudentDeadline, validateStudentDeadlineBody } from './manual-deadline/index';
+export type { StudentDeadlineResult, StudentDeadlineServiceResult } from './manual-deadline/index';
 // [S-14] Subtasks exports
 export { createSubtask, deleteSubtask, listSubtasks, patchSubtask, validateTitle } from './subtasks/index';
 export type { Subtask, SubtaskResult } from './subtasks/index';
 // [S-15] Study timer exports
+export { getStudyTimer, pauseStudyTimer, resumeStudyTimer, startStudyTimer, stopStudyTimer } from './study-timer/index';
+export type { StudyTimerDetailSummary, StudyTimerResult, StudyTimerSession, StudyTimerSnapshot } from './study-timer/index';
 // [S-16] Search, filter & sort exports
 // [S-19] Recurring weekly availability baseline exports

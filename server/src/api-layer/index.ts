@@ -7,6 +7,9 @@ import { registerCourseRatingRoutes } from './ratings/routes'; // [S-02] Course 
 import { registerStartByRoutes } from './start-by/routes';
 import { registerRemainingHoursRoutes } from './remaining-hours/routes';
 import { registerSubtaskRoutes } from './subtasks/routes';
+import { registerBalanceWarningRoutes } from './balance-warnings/routes';
+import { registerStudyTimerRoutes } from './study-timer/routes'; // [S-15] study timer routes
+import { registerManualDeadlineRoutes } from './manual-deadline/routes'; // [S-10] manual deadline routes
 
 // The API Layer reaches the Data Access Layer only through `sessions` (agent.md §4.3, DL-44).
 type SessionPrincipal = NonNullable<Awaited<ReturnType<typeof sessions.validate>>>;
@@ -90,10 +93,13 @@ export async function buildApp(options: { logger?: boolean; clock?: () => Date }
   registerRemainingHoursRoutes(app);
   // [S-08] Assignment status routes
   // [S-09] Course-balance & start-by warning routes
+  registerBalanceWarningRoutes(app, { clock: options.clock });
   // [S-10] Manual deadline routes
+  registerManualDeadlineRoutes(app, { clock: options.clock });
   // [S-14] Subtasks routes
   registerSubtaskRoutes(app);
   // [S-15] Study timer routes
+  registerStudyTimerRoutes(app, { clock: options.clock });
   // [S-16] Search, filter & sort routes
   // [S-19] Recurring weekly availability baseline routes
 

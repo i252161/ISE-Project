@@ -130,7 +130,7 @@ export async function getAssignmentDetail(studentId: string, assignmentId: strin
     planning: null, // [S-03] start-by / shortage / unknown availability
     allocation: null, // [S-04] suggested allocation and overrides
     subtasks, // [S-14] subtasks
-    timer: null, // [S-15] study timer summary
+    timer: await (await import('../study-timer/index')).getStudyTimerDetailSummary(studentId, assignmentId), // [S-15] study timer summary
     warnings: null // [S-09] possible-imbalance and 3-day advisory
   };
 }
