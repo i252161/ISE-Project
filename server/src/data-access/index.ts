@@ -48,6 +48,10 @@ export type {
   StudentPlanningInputs
 } from './start-by/queries';
 
+// [S-04] Allocation override queries
+export { allocationQueries } from './allocation/queries';
+export type { AllocationOverrideRecord } from './allocation/queries';
+
 // [S-07] Remaining hours report queries
 export { remainingHoursQueries } from './remaining-hours/queries';
 export type { RemainingHoursReportRow, InsertRemainingHoursTxResult } from './remaining-hours/queries';
