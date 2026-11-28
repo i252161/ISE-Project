@@ -83,8 +83,9 @@ describe('E-05 assignment list and detail (API Layer)', () => {
       status: 'already_started', isSample: true, effortHours: 10, effectiveEffortHours: 8,
       latestRemainingHours: { remainingHours: 8, reportedAt: '2027-01-09T12:00:00.000Z' },
       lastActivityAt: '2027-01-09T12:00:00.000Z',
-      planning: null, allocation: null, subtasks: null, timer: null, warnings: null
+      planning: null, allocation: null, timer: null, warnings: null
     });
+    expect(detail.subtasks).toHaveLength(5);
     expect(detail.description).toMatch(/Sample data/);
   });
 

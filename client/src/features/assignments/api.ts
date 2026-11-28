@@ -16,6 +16,8 @@ export interface AssignmentListItem {
   effectiveEffortHours: number | null;
   startBy: string | null;
   planningState: string | null;
+  subtaskTotal: number;
+  subtaskCompleted: number;
   isSample: boolean;
   version: number;
 }

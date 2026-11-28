@@ -43,6 +43,7 @@ export function AssignmentListPage() {
                 <th style={headCell}>Deadline</th>
                 <th style={headCell}>Status</th>
                 <th style={headCell}>Submission</th>
+                <th style={headCell}>Subtasks</th>
               </tr>
             </thead>
             <tbody>
@@ -64,6 +65,9 @@ export function AssignmentListPage() {
                   </td>
                   <td style={cell}>{STATUS_LABEL[a.status]}</td>
                   <td style={cell}>{SUBMISSION_LABEL[a.submissionStatus]}</td>
+                  <td style={cell}>
+                    {a.subtaskTotal > 0 ? `${a.subtaskCompleted} of ${a.subtaskTotal}` : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
