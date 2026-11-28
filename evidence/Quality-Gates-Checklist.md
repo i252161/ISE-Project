@@ -241,3 +241,45 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Any design change recorded in the ADR or decision log | ☑ | `docs/design/api-contract.md` §1.1 | No design change; a report records activity without changing the version, as the contract already says |
 | 4 | Previously accepted slices re-checked | ☑ | `Test-Evidence.md`, row "S-07 / regression" | 99 of 99 after merging `main` into S-07 and again on `main` |
 | 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #14, `5de2db4` | No new migration; the tests apply every migration to an empty database. Merged without a peer review |
+
+## Record: S-04 Shortage suggestions and adjustable allocation
+
+**Slice:** S-04 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | slices/S-04-allocation.md | |
+| 1 | Requirement IDs linked | ☑ | slices/S-04-allocation.md | FR-05-AC4, FR-06-AC3–AC6, BR-05, N-01 |
+| 1 | Acceptance criteria clear | ☑ | slices/S-04-allocation.md; DL-33, DL-51 | Includes R2-A example and DL-51 capacity rule |
+| 1 | Blocking open decisions resolved | ☑ | decision-log.md DL-32, DL-33, DL-48, DL-51 | S-07 merged before S-04 work |
+| 2 | Core behaviour checked by a team member | ☐ | PR #23; Test-Evidence.md S-04 rows | Automated suite passed; Rehan review pending |
+| 2 | Important negative cases checked | ☑ | Test-Evidence.md S-04 / DL-51 | Over-capacity, stale version and foreign Student tests passed in the suite |
+| 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence.md S-04 / DL-51 | Positive half-hour values and invalid values tested |
+| 3 | Boundary check passes | ☑ | PR #23 checks | No violations (65 modules, 155 dependencies) |
+| 3 | Only agreed backend modules/interfaces used | ☑ | PR #23 diff | Allocation files and marked shared lines only, plus Ali's S-03 R1-B files |
+| 3 | No prohibited technology | ☑ | PR #23 diff | No package, lockfile, migration or dependency-cruiser change |
+| 3 | Only Data Access touches PostgreSQL | ☑ | PR #23 diff | API Layer uses Planning Core; student scoping checked in slice tests |
+| 3 | Design changes recorded | ☑ | decision-log.md DL-51 | DL-51 is followed where it differs from API contract §6 |
+| 4 | Previously accepted slices re-checked | ☑ | PR #23 full suite | 127/127 passed, including merged S-03 and S-07 tests |
+| 4 | Merged and runs from a clean start | ☐ | PR #23 | Still in review; not merged |
+
+## Record: S-02 Rate confidence per course
+
+**Slice:** S-02 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | slices/S-02-course-ratings.md | |
+| 1 | Requirement IDs linked | ☑ | slices/S-02-course-ratings.md | FR-14-AC1, FR-14-AC5, FR-14-E2, BR-16 |
+| 1 | Acceptance criteria clear | ☑ | slices/S-02-course-ratings.md; DL-41 | |
+| 1 | Blocking open decisions resolved | ☑ | decision-log.md DL-41 | |
+| 2 | Core behaviour checked by a team member | ☐ | PR #29; Test-Evidence.md S-02 rows | Automated suite passed; Ahmad's independent review pending |
+| 2 | Important negative cases checked | ☑ | Test-Evidence.md S-02 student/session and invalid-value rows | Invalid values, other Student and unauthenticated requests covered |
+| 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence.md S-02 FR-14 rows | Values 0, 1, 5, 6; decimal and text inputs |
+| 3 | Boundary check passes | ☑ | PR #29 checks | No violations (66 modules, 153 dependencies) |
+| 3 | Only agreed backend modules/interfaces used | ☑ | PR #29 diff | Ratings folders and marked shared lines only |
+| 3 | No prohibited technology | ☑ | PR #29 diff | No package, lockfile, migration or dependency-cruiser change |
+| 3 | Only Data Access touches PostgreSQL | ☑ | PR #29 diff | Student-scoped queries; API Layer imports only sessions from Data Access |
+| 3 | Design changes recorded | ☑ | decision-log.md DL-41 | No design change |
+| 4 | Previously accepted slices re-checked | ☑ | PR #29 full suite | 143/143 passed, including S-03 and S-07 |
+| 4 | Merged and runs from a clean start | ☐ | PR #29 | Still in review; not merged |
