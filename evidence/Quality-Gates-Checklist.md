@@ -61,14 +61,14 @@
 | 1 | Requirement IDs linked | ☑ | `slices/S-01-availability.md` | FR-03 (AC1, AC3), BR-17, RG-42, DL-36, DL-41 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-01-availability.md` | One criterion (invalid entry rejected, previous value kept) is marked "proposed" in the slice card; the API contract records it as approved E-03 behaviour |
 | 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `decision-log.md` DL-36, DL-41 | |
-| 2 | Core behaviour checked by a team member | ☑ | `Test-Evidence.md` S-01 rows; Workflow log row 6 | Rehan ran the app in two browsers on 2026-11-28 |
+| 2 | Core behaviour checked by a team member | ☑ | `Test-Evidence.md` S-01 rows; Workflow log row 8 | Rehan ran the app in two browsers on 2026-11-28 |
 | 2 | Important negative cases checked | ☑ | `Test-Evidence.md` S-01 rows | 24.5, 1.25, text rejected; previous value kept; no session gives 401 |
 | 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☑ | `Test-Evidence.md` S-01 rows | BVA -0.5, 0, 0.5, 23.5, 24, 24.5; EP 1.25, text, blank |
 | 3 | Boundary check (dependency-cruiser) passes | ☑ | Output below | |
 | 3 | Only the 11 agreed backend modules/interfaces used | ☑ | `git status` / diff | New code only in `planning-core/availability/`, `api-layer/availability/`, `data-access/availability.ts`; no new module |
 | 3 | No prohibited technology (agent.md §7.1) | ☑ | `git status` | No `package.json` or lock file change; Vitest only |
 | 3 | Only the Data Access Layer touches PostgreSQL | ☑ | Code read by Rehan | SQL only in `data-access/availability.ts`; API Layer imports only `sessions` from data-access |
-| 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log row 6 | No design change. Note: `App.tsx` and `buildApp` (clock option) were edited beyond the marked line; recorded in the log |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log row 8 | No design change. Note: `App.tsx` and `buildApp` (clock option) were edited beyond the marked line; recorded in the log |
 | 4 | Previously accepted slices re-checked | ☑ | Output below | Full server suite after S-01: 5 files, 41 tests passed (31 earlier tests included) |
 | 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet. No new migration was needed |
 
@@ -156,6 +156,22 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 4 | Previously accepted slices re-checked | ☐ | | Whole suite passes (48 of 48, 5 of 5 runs); tick after review |
 | 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Tick after merge |
 
+## Record: E-05 Assignment list and detail
+
+**Slice:** E-05 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | `Test-Evidence.md`, row "E-05 / Gate 3" | 42 modules, 66 dependencies, no violations |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | `ls server/src` | New folders are inside existing modules: `api-layer/assignments/`, `planning-core/assignments/`; file `data-access/assignments.ts` |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | `git diff` | No `package.json` change; no router package |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | search for `from 'pg'` outside `data-access` | No matches |
+| 3 | API Layer → Data Access Layer is sessions only (agent.md §4.3) | ☑ | `api-layer/index.ts` line 3 | Assignment reads go through Planning Core |
+| 3 | No academic data stored on the device (DL-11) | ☑ | `client/src/features/assignments/` | No `localStorage` or IndexedDB; requests use `cache: 'no-store'`; the service worker skips `/api/` |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | `decision-log.md` DL-59; `api-contract.md` §4 notes | |
+| 4 | Previously accepted slices re-checked | ☐ | | Whole suite passes (62 of 62, 5 of 5 runs); tick after review |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Tick after merge |
+
 ## Record: S-03 See when to start each assignment
 
 **Slice:** S-03 **plan.md version:** v03
@@ -166,7 +182,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 1 | Requirement IDs linked | ☑ | `slices/S-03-start-by.md` | FR-05 (AC1–AC3), FR-03 (AC2, AC4), FR-06 (AC1, AC2), FR-04 (manual effort only), BR-04, RG-42, RG-45 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-03-start-by.md` | Rule R1-B with conventions C-0 and three worked examples |
 | 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `decision-log.md` DL-32, DL-35, DL-37, DL-48, DL-49, DL-50 | |
-| 2 | Core behaviour checked by a team member | ☐ | `Test-Evidence.md`, rows "S-03"; Workflow log row 9 | Automated tests run by Claude for Ali on Ali's machine; no manual browser check recorded. Tick after Rehan's review |
+| 2 | Core behaviour checked by a team member | ☐ | `Test-Evidence.md`, rows "S-03"; Workflow log row 10 | Automated tests run by Claude for Ali on Ali's machine; no manual browser check recorded. Tick after Rehan's review |
 | 2 | Important negative cases checked | ☐ | `Test-Evidence.md`, rows "S-03 / … negative" | Tests exist and pass (stale version, unknown id, another Student, no session); tick after the review re-run |
 | 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☐ | `Test-Evidence.md`, rows "S-03 / BR-04", "S-03 / DL-49 effort limits", "S-03 / FR-06 deadlines" | Tests exist and pass; tick after the review re-run |
 | 3 | Boundary check (dependency-cruiser) passes | ☑ | `Test-Evidence.md`, row "S-03 / regression" | No violations (46 modules, 88 dependencies) |
@@ -187,7 +203,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 1 | Requirement IDs linked | ☑ | `slices/S-07-remaining-hours.md` | FR-07 (AC1–AC4, AC6), FR-03-AC5, BR-03 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-07-remaining-hours.md` | Includes the DL-50 worked example |
 | 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `decision-log.md` DL-34, DL-38, DL-50 | |
-| 2 | Core behaviour checked by a team member | ☐ | `Test-Evidence.md`, rows "S-07"; Workflow log row 10 | Automated tests run by Claude for Ali on Ali's machine; no manual browser check recorded. Tick after Rehan's review |
+| 2 | Core behaviour checked by a team member | ☐ | `Test-Evidence.md`, rows "S-07"; Workflow log row 11 | Automated tests run by Claude for Ali on Ali's machine; no manual browser check recorded. Tick after Rehan's review |
 | 2 | Important negative cases checked | ☐ | `Test-Evidence.md`, rows "S-07 / … negative" | Tests exist and pass (another Student, unknown and non-UUID ids, no session); tick after the review re-run |
 | 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☐ | `Test-Evidence.md`, rows "S-07 / FR-07-AC1", "S-07 / DL-38 zero remaining" | BVA −0.5 / 0 / 0.5 / 199.5 / 200 / 200.5 and EP 1.25, text, missing, null pass; tick after the review re-run |
 | 3 | Boundary check (dependency-cruiser) passes | ☑ | `Test-Evidence.md`, row "S-07 / regression" | No violations (51 modules, 109 dependencies) on `main` |
