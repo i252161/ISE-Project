@@ -2,11 +2,9 @@ import { AssignmentsRoute, useHash } from './features/assignments/AssignmentsRou
 import { AvailabilityPage } from './features/availability/AvailabilityPage';
 import { StartByPage } from './features/start-by/StartByPage';
 import { RemainingHoursPage } from './features/remaining-hours/RemainingHoursPage';
-slice/S-02-ratings
 import { CourseRatingsPage } from './features/ratings/CourseRatingsPage'; // [S-02] Course ratings
 
 import { WarningsPage } from './features/balance-warnings/WarningsPage';
-main
 
 export function App() {
   const hash = useHash();
