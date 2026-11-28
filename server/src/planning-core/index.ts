@@ -20,6 +20,8 @@ export * as availability from './availability/index';
 export { computeStudentPlan, updateAssignmentEffort } from './start-by/service';
 export type { AssignmentPlanningResult, PlanningState, StudentPlanResult } from './start-by/r1b';
 // [S-04] Allocation & shortage exports
+export { getAssignmentAllocation, saveAssignmentAllocation, validateAllocationBody } from './allocation/service';
+export type { AssignmentAllocation, SaveAllocationResult } from './allocation/service';
 // [S-07] Remaining hours exports
 export { submitRemainingHours, validateRemainingHoursBody } from './remaining-hours/service';
 export type { RemainingHoursReport, SubmitRemainingHoursResult } from './remaining-hours/service';

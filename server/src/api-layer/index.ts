@@ -5,6 +5,7 @@ import { registerAssignmentRoutes } from './assignments/routes';
 import { registerAvailabilityRoutes } from './availability/routes';
 import { registerStartByRoutes } from './start-by/routes';
 import { registerRemainingHoursRoutes } from './remaining-hours/routes';
+import { registerAllocationRoutes } from './allocation/routes';
 
 // The API Layer reaches the Data Access Layer only through `sessions` (agent.md §4.3, DL-44).
 type SessionPrincipal = NonNullable<Awaited<ReturnType<typeof sessions.validate>>>;
@@ -83,6 +84,7 @@ export async function buildApp(options: { logger?: boolean; clock?: () => Date }
   // [S-03] Start-by date & manual effort routes
   registerStartByRoutes(app);
   // [S-04] Allocation & shortage suggestion routes
+  registerAllocationRoutes(app);
   // [S-07] Remaining hours progress report routes
   registerRemainingHoursRoutes(app);
   // [S-08] Assignment status routes

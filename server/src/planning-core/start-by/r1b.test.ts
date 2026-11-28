@@ -37,6 +37,34 @@ function makeAssignment(overrides: Partial<R1BAssignmentInput> & { id: string })
 }
 
 describe('S-03 R1-B pure calculation', () => {
+  it('places S-04 overrides first and reallocates other work without breaking remaining-hours effort', () => {
+    const assignments = [
+      makeAssignment({ id: 'a-1', title: 'A', officialDeadline: THU, effortHours: 6, effortUpdatedAt: new Date('2026-11-29T09:00:00Z') }),
+      makeAssignment({ id: 'b-1', title: 'B', officialDeadline: FRI, effortHours: 5, effortUpdatedAt: new Date('2026-11-29T09:00:00Z'), latestRemainingHours: 4, latestRemainingReportedAt: new Date('2026-11-29T10:00:00Z') })
+    ];
+    const base = calculateR1BPlan({ studentId: 's1', timeZone: 'Asia/Karachi', today: TODAY_MON, assignments, availability: [
+      { studyDate: TODAY_MON, hours: 2 }, { studyDate: TUE, hours: 2 }, { studyDate: WED, hours: 2 }, { studyDate: THU, hours: 2 }
+    ] });
+    expect(base.assignments.find((item) => item.assignmentId === 'b-1')!.suggested).toEqual([
+      { date: WED, hours: 2 }, { date: THU, hours: 2 }
+    ]);
+    expect(base.assignments.find((item) => item.assignmentId === 'a-1')!.suggested).toEqual([
+      { date: TODAY_MON, hours: 2 }, { date: TUE, hours: 2 }
+    ]);
+
+    const adjusted = calculateR1BPlan({ studentId: 's1', timeZone: 'Asia/Karachi', today: TODAY_MON, assignments, availability: [
+      { studyDate: TODAY_MON, hours: 2 }, { studyDate: TUE, hours: 2 }, { studyDate: WED, hours: 2 }, { studyDate: THU, hours: 2 }
+    ], overrides: [{ assignmentId: 'a-1', date: WED, hours: 2 }] });
+    expect(adjusted.assignments.find((item) => item.assignmentId === 'b-1')!.suggested).toEqual([
+      { date: TUE, hours: 2 }, { date: THU, hours: 2 }
+    ]);
+    const a = adjusted.assignments.find((item) => item.assignmentId === 'a-1')!;
+    expect(a.suggested).toEqual([{ date: TODAY_MON, hours: 2 }, { date: WED, hours: 2 }]);
+    expect(a.state).toBe('shortage');
+    expect(a.startBy).toBeNull();
+    expect(a.shortageHours).toBe(2);
+  });
+
   it('reproduces Example 1 exactly (today = Monday, A 4h due Thu, B 4h due Fri, Mon-Thu 2h each)', () => {
     const availability: R1BAvailabilityInput[] = [
       { studyDate: TODAY_MON, hours: 2 },
