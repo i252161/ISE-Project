@@ -12,6 +12,7 @@ import {
 import { muted, sampleBadge, slot } from './styles';
 import { SubtasksSlot } from '../subtasks/SubtasksSlot';
 import { StudyTimerSlot } from '../study-timer/StudyTimerSlot'; // [S-15] assignment detail timer
+import { ManualDeadlineSlot } from '../manual-deadline/ManualDeadlineSlot'; // [S-10] manual deadline editor
 
 /**
  * E-05 read-only assignment detail (wireframes.md §4).
@@ -78,7 +79,7 @@ export function AssignmentDetailPage({ id }: { id: string }) {
           <section data-slice-slot="S-07-remaining-hours" style={slot}>Remaining-hours report: not built yet (S-07)</section>
           <section data-slice-slot="S-08-status" style={slot}>Status controls: not built yet (S-08)</section>
           <section data-slice-slot="S-09-balance-warnings" style={slot}>Warnings: not built yet (S-09)</section>
-          <section data-slice-slot="S-10-student-deadline" style={slot}>Your own deadline: not built yet (S-10)</section>
+          <section data-slice-slot="S-10-student-deadline" style={slot}><ManualDeadlineSlot key={a.id} assignmentId={a.id} officialDeadline={a.officialDeadline} studentDeadline={a.studentDeadline} version={a.version} onSaved={(updated) => setA((current) => current ? { ...current, studentDeadline: updated.studentDeadline, applicableDeadline: updated.applicableDeadline, version: updated.version, planning: updated.planning } : current)} /></section>
           <section data-slice-slot="S-14-subtasks" style={slot}>
             <h3>Subtasks</h3>
             <SubtasksSlot assignmentId={a.id} />
