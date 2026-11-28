@@ -156,3 +156,45 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 4 | Previously accepted slices re-checked | ☐ | | Whole suite passes (48 of 48, 5 of 5 runs); tick after review |
 | 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Tick after merge |
 
+## Record: S-03 See when to start each assignment
+
+**Slice:** S-03 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-03-start-by.md` | |
+| 1 | Requirement IDs linked | ☑ | `slices/S-03-start-by.md` | FR-05 (AC1–AC3), FR-03 (AC2, AC4), FR-06 (AC1, AC2), FR-04 (manual effort only), BR-04, RG-42, RG-45 |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-03-start-by.md` | Rule R1-B with conventions C-0 and three worked examples |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `decision-log.md` DL-32, DL-35, DL-37, DL-48, DL-49, DL-50 | |
+| 2 | Core behaviour checked by a team member | ☐ | `Test-Evidence.md`, rows "S-03"; Workflow log row 9 | Automated tests run by Claude for Ali on Ali's machine; no manual browser check recorded. Tick after Rehan's review |
+| 2 | Important negative cases checked | ☐ | `Test-Evidence.md`, rows "S-03 / … negative" | Tests exist and pass (stale version, unknown id, another Student, no session); tick after the review re-run |
+| 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☐ | `Test-Evidence.md`, rows "S-03 / BR-04", "S-03 / DL-49 effort limits", "S-03 / FR-06 deadlines" | Tests exist and pass; tick after the review re-run |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | `Test-Evidence.md`, row "S-03 / regression" | No violations (46 modules, 88 dependencies) |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | `ls server/src` | Still 11 module folders; new code in `planning-core/start-by/`, `data-access/start-by/`, `api-layer/start-by/` and marked lines only |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | `git diff 2c54687^1 5de2db4` | No `package.json`, lock file or `.dependency-cruiser.cjs` change |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | search for `from 'pg'` outside `data-access` | No matches |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | | No design change; planning results are worked out on request and not stored |
+| 4 | Previously accepted slices re-checked | ☑ | `Test-Evidence.md`, row "S-03 / regression" | 73 of 73 after merging `main` (S-01, E-04 v2) into S-03 |
+| 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #10, `2c54687` | No new migration; the tests apply every migration to an empty database. Merged without a peer review |
+
+## Record: S-07 Report remaining hours
+
+**Slice:** S-07 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-07-remaining-hours.md` | |
+| 1 | Requirement IDs linked | ☑ | `slices/S-07-remaining-hours.md` | FR-07 (AC1–AC4, AC6), FR-03-AC5, BR-03 |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-07-remaining-hours.md` | Includes the DL-50 worked example |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | `decision-log.md` DL-34, DL-38, DL-50 | |
+| 2 | Core behaviour checked by a team member | ☐ | `Test-Evidence.md`, rows "S-07"; Workflow log row 10 | Automated tests run by Claude for Ali on Ali's machine; no manual browser check recorded. Tick after Rehan's review |
+| 2 | Important negative cases checked | ☐ | `Test-Evidence.md`, rows "S-07 / … negative" | Tests exist and pass (another Student, unknown and non-UUID ids, no session); tick after the review re-run |
+| 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☐ | `Test-Evidence.md`, rows "S-07 / FR-07-AC1", "S-07 / DL-38 zero remaining" | BVA −0.5 / 0 / 0.5 / 199.5 / 200 / 200.5 and EP 1.25, text, missing, null pass; tick after the review re-run |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | `Test-Evidence.md`, row "S-07 / regression" | No violations (51 modules, 109 dependencies) on `main` |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | `ls server/src` | Still 11 module folders; new code in `planning-core/remaining-hours/`, `data-access/remaining-hours/`, `api-layer/remaining-hours/` and marked lines only |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | `git diff 2c54687^1 5de2db4` | No `package.json`, lock file or `.dependency-cruiser.cjs` change |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | search for `from 'pg'` outside `data-access` | No matches |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | `docs/design/api-contract.md` §1.1 | No design change; a report records activity without changing the version, as the contract already says |
+| 4 | Previously accepted slices re-checked | ☑ | `Test-Evidence.md`, row "S-07 / regression" | 99 of 99 after merging `main` into S-07 and again on `main` |
+| 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #14, `5de2db4` | No new migration; the tests apply every migration to an empty database. Merged without a peer review |
+
