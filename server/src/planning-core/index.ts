@@ -29,6 +29,8 @@ export { calculateBalanceWarnings, activityWithinDays, calendarDayDistance, days
 export { getBalanceWarnings, toKarachiDay } from './balance-warnings/service';
 export type { BalanceWarning, BalanceWarningType, WarningAssignmentInput } from './balance-warnings/rules';
 // [S-10] Manual deadline exports
+export { setStudentDeadline, validateStudentDeadlineBody } from './manual-deadline/index';
+export type { StudentDeadlineResult, StudentDeadlineServiceResult } from './manual-deadline/index';
 // [S-14] Subtasks exports
 export { createSubtask, deleteSubtask, listSubtasks, patchSubtask, validateTitle } from './subtasks/index';
 export type { Subtask, SubtaskResult } from './subtasks/index';

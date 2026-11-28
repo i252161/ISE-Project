@@ -68,3 +68,8 @@ export { runMigrations };
 import { createStudyTimerQueries } from './study-timer/queries';
 export const studyTimerQueries = createStudyTimerQueries(() => getPool());
 export type { TimerSessionRecord, TimerState } from './study-timer/queries';
+
+// [S-10] Student-entered deadline queries (E-01 had no S-10 Data Access Layer slot).
+import { createManualDeadlineQueries } from './manual-deadline/queries';
+export const manualDeadlineQueries = createManualDeadlineQueries(() => getPool());
+export type { ManualDeadlineCurrent, ManualDeadlineUpdateResult } from './manual-deadline/queries';
