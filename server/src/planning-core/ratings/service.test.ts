@@ -11,6 +11,6 @@ describe('S-02 course rating validation', () => {
   });
 
   it('rejects a non-object body with a useful message', () => {
-    expect(validateCourseRatingBody('3')).toMatchObject({ ok: false, error: { message: expect.stringContaining('whole-number') } });
+    expect(validateCourseRatingBody('3')).toMatchObject({ ok: false, error: { message: expect.stringContaining('JSON object') } });
   });
 });
