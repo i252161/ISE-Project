@@ -133,7 +133,10 @@ export function createStudyTimerQueries(getPool: () => Pool) {
     },
 
     async start(studentId: string, assignmentId: string, startedAt: Date): Promise<
-      { kind: 'started'; session: TimerSessionRecord } | { kind: 'not_found' } | { kind: 'already_running' }
+      | { kind: 'started'; session: TimerSessionRecord }
+      | { kind: 'not_found' }
+      | { kind: 'already_running' }
+      | { kind: 'already_paused' }
     > {
       try {
         const result = await getPool().query<TimerSessionRow>(
@@ -141,16 +144,32 @@ export function createStudyTimerQueries(getPool: () => Pool) {
            SELECT $1, a.id, 'running', $3, $3
              FROM assignments a
             WHERE a.id = $2 AND a.student_id = $1
+              AND NOT EXISTS (
+                SELECT 1 FROM study_timer_sessions s
+                 WHERE s.assignment_id = a.id AND s.state IN ('running', 'paused')
+              )
            RETURNING id, student_id, assignment_id, state, started_at, paused_at,
                      paused_seconds, ended_at, duration_seconds, version`,
           [studentId, assignmentId, startedAt]
         );
         const row = result.rows[0];
-        return row ? { kind: 'started', session: toSession(row) } : { kind: 'not_found' };
+        if (row) return { kind: 'started', session: toSession(row) };
       } catch (error) {
         if (isRunningTimerConflict(error)) return { kind: 'already_running' };
         throw error;
       }
+      const existing = await getPool().query<{ state: TimerState | null }>(
+        `SELECT (SELECT s.state FROM study_timer_sessions s
+                  WHERE s.assignment_id = a.id AND s.state IN ('running', 'paused')
+                  ORDER BY s.updated_at DESC LIMIT 1) AS state
+           FROM assignments a
+          WHERE a.id = $1 AND a.student_id = $2`,
+        [assignmentId, studentId]
+      );
+      const found = existing.rows[0];
+      if (!found) return { kind: 'not_found' };
+      if (found.state === 'paused') return { kind: 'already_paused' };
+      return { kind: 'already_running' };
     },
 
     async pause(studentId: string, sessionId: string, version: number, now: Date): Promise<TimerSessionRecord | null> {

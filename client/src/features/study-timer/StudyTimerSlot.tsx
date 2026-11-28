@@ -74,8 +74,20 @@ export function StudyTimerSlot({ assignmentId }: { assignmentId: string }) {
         } catch (refreshError) {
           setLoadError((refreshError as Error).message);
         }
+      } else if (error.status === 409 && error.code === 'TIMER_ALREADY_PAUSED') {
+        setActionMessage('This assignment already has a paused timer, probably from another device. The latest state is shown.');
+        try {
+          setSnapshot(await fetchStudyTimer(assignmentId));
+        } catch (refreshError) {
+          setLoadError((refreshError as Error).message);
+        }
       } else if (error.status === 409 && error.code === 'TIMER_ALREADY_RUNNING') {
-        setActionMessage('Another assignment has a running timer. Pause or stop it before starting this one.');
+        setActionMessage('A timer is already running. Pause or stop it before starting or resuming another.');
+        try {
+          setSnapshot(await fetchStudyTimer(assignmentId));
+        } catch (refreshError) {
+          setLoadError((refreshError as Error).message);
+        }
       } else {
         setActionMessage(error.message);
       }

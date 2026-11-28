@@ -36,6 +36,14 @@ function sendResult(reply: any, result: StudyTimerResult): unknown {
       return reply.code(409).send({
         error: { code: 'TIMER_ALREADY_RUNNING', message: 'Stop or pause the running timer before starting or resuming another.' }
       });
+    case 'timer_already_paused':
+      return reply.code(409).send({
+        error: {
+          code: 'TIMER_ALREADY_PAUSED',
+          message: 'This assignment already has a paused timer. Resume or stop it instead of starting a new one.'
+        },
+        current: result.snapshot.activeSession
+      });
     case 'version_conflict':
       return reply.code(409).send({
         error: { code: 'VERSION_CONFLICT', message: 'This timer changed elsewhere. The latest value is shown.' },
