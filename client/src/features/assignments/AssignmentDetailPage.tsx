@@ -11,6 +11,7 @@ import {
 } from './api';
 import { muted, sampleBadge, slot } from './styles';
 import { SubtasksSlot } from '../subtasks/SubtasksSlot';
+import { StudyTimerSlot } from '../study-timer/StudyTimerSlot'; // [S-15] assignment detail timer
 
 /**
  * E-05 read-only assignment detail (wireframes.md §4).
@@ -82,7 +83,7 @@ export function AssignmentDetailPage({ id }: { id: string }) {
             <h3>Subtasks</h3>
             <SubtasksSlot assignmentId={a.id} />
           </section>
-          <section data-slice-slot="S-15-study-timer" style={slot}>Study timer: not built yet (S-15)</section>
+          <section data-slice-slot="S-15-study-timer" style={slot}><StudyTimerSlot assignmentId={a.id} /></section>
         </>
       )}
     </section>

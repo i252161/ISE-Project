@@ -59,3 +59,8 @@ export const assignmentReads = createAssignmentReads(() => getPool());
 
 export type { AssignmentRecord } from './assignments';
 export { runMigrations };
+
+// [S-15] Study timer queries (E-01 foundation had no S-15 DAL slot).
+import { createStudyTimerQueries } from './study-timer/queries';
+export const studyTimerQueries = createStudyTimerQueries(() => getPool());
+export type { TimerSessionRecord, TimerState } from './study-timer/queries';
