@@ -347,6 +347,7 @@ Count check: 11 committed (S-01, S-02, S-03, S-04, S-07, S-08, S-09, S-10, S-14,
 - **Outcome:** start, pause, resume and stop. **Every stopped session is saved with its duration, including 0 seconds** (DL-43). The total recorded time is shown apart from effort. Sessions are not activity for S-09.
 - **Acceptance criteria:** FR-16-AC1 to AC9. Timer state is stored on the server (DL-16).
 - **Checks:** a 0-second stop is saved with 0 s; a 1-second stop is saved; paused time is excluded (AC5); a second timer is refused (AC8); close the browser and return (AC9); two devices show the same state.
+- **Foundation gap found during implementation:** E-01 did not provide an S-15 Data Access Layer export slot. As approved for this slice, one clearly marked `[S-15]` block was added at the end of `server/src/data-access/index.ts`, exporting only this slice's query group.
 
 **S-16 — Search, filter and sort.**
 - **Acceptance criteria:** FR-17-AC1 to AC9.

@@ -191,7 +191,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Only the Data Access Layer touches PostgreSQL | ☑ | Code read by Rehan | SQL only in `data-access/subtasks.ts` and `data-access/assignments.ts`; Planning Core imports data-access; API Layer imports Planning Core |
 | 3 | Any design change recorded in the ADR or decision log | ☑ | Workflow log row 12 | No design change. Note: existing E-05 files were edited beyond the marked line to add `subtaskTotal`, `subtaskCompleted` and detail `subtasks`; recorded in the log |
 | 4 | Previously accepted slices re-checked | ☑ | Test-Evidence.md row "S-14 / regression (server suite)" | Full server suite after S-14: 14 files, 123 tests passed (113 earlier tests included) |
-| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet. No new migration was needed |
+| 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #19 (merged) | Merged into `main` (merge commit `63649ed`, 2026-11-28). Run by Rehan on `main` after `git pull`, 2026-11-28, Windows: server tests 14 files, 123 tests passed; `check:boundaries` no violations (61 modules, 137 dependencies); client build succeeded. No new migration was needed. Reviewer decision (Accept / Revise / Reject) to be recorded by Subhan in Workflow log row 12 |
 
 Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 
@@ -199,6 +199,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
     > depcruise src --config .dependency-cruiser.cjs
     WARNING: You're running a globally installed dependency-cruiser. (warning only, not a violation)
     ✔ no dependency violations found (61 modules, 137 dependencies cruised)
+
 ## Record: S-03 See when to start each assignment
 
 **Slice:** S-03 **plan.md version:** v03
@@ -241,3 +242,65 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 4 | Previously accepted slices re-checked | ☑ | `Test-Evidence.md`, row "S-07 / regression" | 99 of 99 after merging `main` into S-07 and again on `main` |
 | 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #14, `5de2db4` | No new migration; the tests apply every migration to an empty database. Merged without a peer review |
 
+## Record: S-04 Shortage suggestions and adjustable allocation
+
+**Slice:** S-04 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | slices/S-04-allocation.md | |
+| 1 | Requirement IDs linked | ☑ | slices/S-04-allocation.md | FR-05-AC4, FR-06-AC3–AC6, BR-05, N-01 |
+| 1 | Acceptance criteria clear | ☑ | slices/S-04-allocation.md; DL-33, DL-51 | Includes R2-A example and DL-51 capacity rule |
+| 1 | Blocking open decisions resolved | ☑ | decision-log.md DL-32, DL-33, DL-48, DL-51 | S-07 merged before S-04 work |
+| 2 | Core behaviour checked by a team member | ☐ | PR #23; Test-Evidence.md S-04 rows | Automated suite passed; Rehan review pending |
+| 2 | Important negative cases checked | ☑ | Test-Evidence.md S-04 / DL-51 | Over-capacity, stale version and foreign Student tests passed in the suite |
+| 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence.md S-04 / DL-51 | Positive half-hour values and invalid values tested |
+| 3 | Boundary check passes | ☑ | PR #23 checks | No violations (65 modules, 155 dependencies) |
+| 3 | Only agreed backend modules/interfaces used | ☑ | PR #23 diff | Allocation files and marked shared lines only, plus Ali's S-03 R1-B files |
+| 3 | No prohibited technology | ☑ | PR #23 diff | No package, lockfile, migration or dependency-cruiser change |
+| 3 | Only Data Access touches PostgreSQL | ☑ | PR #23 diff | API Layer uses Planning Core; student scoping checked in slice tests |
+| 3 | Design changes recorded | ☑ | decision-log.md DL-51 | DL-51 is followed where it differs from API contract §6 |
+| 4 | Previously accepted slices re-checked | ☑ | PR #23 full suite | 127/127 passed, including merged S-03 and S-07 tests |
+| 4 | Merged and runs from a clean start | ☐ | PR #23 | Still in review; not merged |
+
+## Record: S-02 Rate confidence per course
+
+**Slice:** S-02 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | slices/S-02-course-ratings.md | |
+| 1 | Requirement IDs linked | ☑ | slices/S-02-course-ratings.md | FR-14-AC1, FR-14-AC5, FR-14-E2, BR-16 |
+| 1 | Acceptance criteria clear | ☑ | slices/S-02-course-ratings.md; DL-41 | |
+| 1 | Blocking open decisions resolved | ☑ | decision-log.md DL-41 | |
+| 2 | Core behaviour checked by a team member | ☐ | PR #29; Test-Evidence.md S-02 rows | Automated suite passed; Ahmad's independent review pending |
+| 2 | Important negative cases checked | ☑ | Test-Evidence.md S-02 student/session and invalid-value rows | Invalid values, other Student and unauthenticated requests covered |
+| 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence.md S-02 FR-14 rows | Values 0, 1, 5, 6; decimal and text inputs |
+| 3 | Boundary check passes | ☑ | PR #29 checks | No violations (66 modules, 153 dependencies) |
+| 3 | Only agreed backend modules/interfaces used | ☑ | PR #29 diff | Ratings folders and marked shared lines only |
+| 3 | No prohibited technology | ☑ | PR #29 diff | No package, lockfile, migration or dependency-cruiser change |
+| 3 | Only Data Access touches PostgreSQL | ☑ | PR #29 diff | Student-scoped queries; API Layer imports only sessions from Data Access |
+| 3 | Design changes recorded | ☑ | decision-log.md DL-41 | No design change |
+| 4 | Previously accepted slices re-checked | ☑ | PR #29 full suite | 143/143 passed, including S-03 and S-07 |
+| 4 | Merged and runs from a clean start | ☐ | PR #29 | Still in review; not merged |
+
+## Record: S-09 Course-balance and start-by warnings
+
+**Slice:** S-09 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-09-balance-warnings.md` | |
+| 1 | Requirement IDs linked | ☑ | Workflow log row 17 | FR-08, BR-03, BR-10 |
+| 1 | Acceptance criteria clear | ☑ | Workflow log row 17 | |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | Workflow log row 17 | Five decisions recorded there |
+| 2 | Core behaviour checked by a team member | ☑ | Test-Evidence S-09 browser rows | Checked by Rehan (author) in the browser, 2026-11-29 |
+| 2 | Important negative cases checked | ☑ | Test-Evidence S-09 rows | 401, other Student, each R3-A condition failing |
+| 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☑ | Test-Evidence S-09 rows | Advisory Wed/Thu/Fri, 7 and 3 day boundaries, Karachi day |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | Workflow log row 17 | No violations (67 modules, 156 dependencies) |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | Workflow log row 17 | |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | Workflow log row 17 | No new packages; no browser storage |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | `data-access/balance-warnings/queries.ts` | Boundary check clean |
+| 3 | Any design change recorded in the ADR or decision log | ☐ | | Five S-09 decisions are in the Workflow log; tell Subhan if they should go into decision-log.md |
+| 4 | Previously accepted slices re-checked | ☑ | Test-Evidence S-09 regression row | Full suite 146 passed |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet |
