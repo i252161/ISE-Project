@@ -155,4 +155,42 @@ describe('S-15 study timer', () => {
     });
     await secondApp.close();
   });
+
+  it('refuses a second session on an assignment that already has a paused one, so no time is orphaned', async () => {
+    const f = await fixture('Orphan guard');
+    const first = await inject(f, 'POST', `/api/assignments/${f.assignmentId}/timer/start`, {});
+    const firstId = first.json().activeSession.id as string;
+    advance(60);
+    const paused = await inject(f, 'POST', `/api/timer/${firstId}/pause`, { version: 1 });
+    expect(paused.statusCode).toBe(200);
+
+    advance(10);
+    const second = await inject(f, 'POST', `/api/assignments/${f.assignmentId}/timer/start`, {});
+    expect(second.statusCode).toBe(409);
+    expect(second.json().error.code).toBe('TIMER_ALREADY_PAUSED');
+    expect(second.json().current).toMatchObject({ id: firstId, state: 'paused', elapsedSeconds: 60 });
+
+    const rows = await getPool().query('SELECT id FROM study_timer_sessions WHERE assignment_id = $1', [f.assignmentId]);
+    expect(rows.rowCount).toBe(1);
+
+    const resumed = await inject(f, 'POST', `/api/timer/${firstId}/resume`, { version: 2 });
+    expect(resumed.statusCode).toBe(200);
+    advance(30);
+    const stopped = await inject(f, 'POST', `/api/timer/${firstId}/stop`, { version: 3 });
+    expect(stopped.json()).toMatchObject({ session: { durationSeconds: 90 }, totalRecordedSeconds: 90 });
+  });
+
+  it('keeps TIMER_ALREADY_RUNNING when the same assignment already has a running session', async () => {
+    const f = await fixture('Same assignment running');
+    await inject(f, 'POST', `/api/assignments/${f.assignmentId}/timer/start`, {});
+    const again = await inject(f, 'POST', `/api/assignments/${f.assignmentId}/timer/start`, {});
+    expect(again.statusCode).toBe(409);
+    expect(again.json().error.code).toBe('TIMER_ALREADY_RUNNING');
+  });
+
+  it('returns 404 when starting on an assignment that does not exist', async () => {
+    const f = await fixture('Missing assignment');
+    const res = await inject(f, 'POST', '/api/assignments/00000000-0000-4000-8000-000000000000/timer/start', {});
+    expect(res.statusCode).toBe(404);
+  });
 });

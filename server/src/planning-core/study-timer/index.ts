@@ -26,6 +26,7 @@ export type StudyTimerResult =
   | { kind: 'validation_error'; error: { code: 'VALIDATION_ERROR'; message: string; fieldErrors: Record<string, string> } }
   | { kind: 'not_found' }
   | { kind: 'timer_already_running' }
+  | { kind: 'timer_already_paused'; snapshot: StudyTimerSnapshot }
   | { kind: 'version_conflict'; current: StudyTimerSession }
   | { kind: 'state_conflict'; current: StudyTimerSession };
 
@@ -94,6 +95,10 @@ export async function startStudyTimer(studentId: string, assignmentId: string, n
   const outcome = await studyTimerQueries.start(studentId, assignmentId, now);
   if (outcome.kind === 'not_found') return { kind: 'not_found' };
   if (outcome.kind === 'already_running') return { kind: 'timer_already_running' };
+  if (outcome.kind === 'already_paused') {
+    const current = await snapshotFor(studentId, assignmentId, now);
+    return current ? { kind: 'timer_already_paused', snapshot: current } : { kind: 'not_found' };
+  }
   const snapshot = await snapshotFor(studentId, assignmentId, now);
   return snapshot ? { kind: 'ok', snapshot } : { kind: 'not_found' };
 }
