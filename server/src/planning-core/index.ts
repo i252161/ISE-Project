@@ -16,6 +16,8 @@ export * as assignments from './assignments/index';
 // --- Slice exports (one line per slice, DL-55) ---
 export * as availability from './availability/index';
 // [S-02] Course rating exports
+export { listCourses, saveCourseRating, validateCourseRatingBody } from './ratings/service';
+export type { RatedCourse, SaveCourseRatingResult } from './ratings/service';
 // [S-03] Start-by date calculation exports
 export { computeStudentPlan, updateAssignmentEffort } from './start-by/service';
 export type { AssignmentPlanningResult, PlanningState, StudentPlanResult } from './start-by/r1b';

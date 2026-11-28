@@ -3,6 +3,7 @@ import cookie from '@fastify/cookie';
 import { sessions } from '../data-access/index';
 import { registerAssignmentRoutes } from './assignments/routes';
 import { registerAvailabilityRoutes } from './availability/routes';
+import { registerCourseRatingRoutes } from './ratings/routes'; // [S-02] Course rating routes
 import { registerStartByRoutes } from './start-by/routes';
 import { registerRemainingHoursRoutes } from './remaining-hours/routes';
 import { registerSubtaskRoutes } from './subtasks/routes';
@@ -84,6 +85,7 @@ export async function buildApp(options: { logger?: boolean; clock?: () => Date }
   // [S-01] Availability routes
   registerAvailabilityRoutes(app, { clock: options.clock });
   // [S-02] Course rating routes
+  registerCourseRatingRoutes(app);
   // [S-03] Start-by date & manual effort routes
   registerStartByRoutes(app);
   // [S-04] Allocation & shortage suggestion routes
