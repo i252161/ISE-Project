@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { createAssignmentReads } from './assignments';
 import { runMigrations } from './migrate';
+import { createRatingsQueries } from './ratings/queries'; // [S-02] Course ratings
 import { createSessions } from './sessions';
 import { createAvailability } from './availability';
 import { createSubtaskQueries } from './subtasks';
@@ -31,6 +32,10 @@ export async function closePool(): Promise<void> {
  * Implemented in sessions.ts (E-02).
  */
 export const sessions = createSessions(() => getPool());
+
+// [S-02] Course rating exports
+export const ratings = createRatingsQueries(() => getPool());
+export type { CourseRecord, CourseRatingRecord } from './ratings/queries';
 
 // --- S-01 availability data access (DL-55 marked line) ---
 export const availability = createAvailability(() => getPool());
