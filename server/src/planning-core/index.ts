@@ -33,5 +33,7 @@ export type { BalanceWarning, BalanceWarningType, WarningAssignmentInput } from 
 export { createSubtask, deleteSubtask, listSubtasks, patchSubtask, validateTitle } from './subtasks/index';
 export type { Subtask, SubtaskResult } from './subtasks/index';
 // [S-15] Study timer exports
+export { getStudyTimer, pauseStudyTimer, resumeStudyTimer, startStudyTimer, stopStudyTimer } from './study-timer/index';
+export type { StudyTimerDetailSummary, StudyTimerResult, StudyTimerSession, StudyTimerSnapshot } from './study-timer/index';
 // [S-16] Search, filter & sort exports
 // [S-19] Recurring weekly availability baseline exports
