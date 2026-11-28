@@ -25,6 +25,9 @@ export { submitRemainingHours, validateRemainingHoursBody } from './remaining-ho
 export type { RemainingHoursReport, SubmitRemainingHoursResult } from './remaining-hours/service';
 // [S-08] Assignment status exports
 // [S-09] Course-balance & start-by warning exports
+export { calculateBalanceWarnings, activityWithinDays, calendarDayDistance, daysWithoutActivity } from './balance-warnings/rules';
+export { getBalanceWarnings, toKarachiDay } from './balance-warnings/service';
+export type { BalanceWarning, BalanceWarningType, WarningAssignmentInput } from './balance-warnings/rules';
 // [S-10] Manual deadline exports
 // [S-14] Subtasks exports
 export { createSubtask, deleteSubtask, listSubtasks, patchSubtask, validateTitle } from './subtasks/index';

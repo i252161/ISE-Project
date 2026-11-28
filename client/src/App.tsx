@@ -2,6 +2,7 @@ import { AssignmentsRoute, useHash } from './features/assignments/AssignmentsRou
 import { AvailabilityPage } from './features/availability/AvailabilityPage';
 import { StartByPage } from './features/start-by/StartByPage';
 import { RemainingHoursPage } from './features/remaining-hours/RemainingHoursPage';
+import { WarningsPage } from './features/balance-warnings/WarningsPage';
 
 export function App() {
   const hash = useHash();
@@ -20,6 +21,7 @@ export function App() {
           <li><a href="#/remaining-hours">Remaining hours</a></li>{/* [S-07] Remaining hours report */}
           {/* [S-08] Assignment status */}
           {/* [S-09] Course-balance & start-by warnings */}
+          <li><a href="#/warnings">Warnings</a></li>
           {/* [S-10] Manual deadline for undated assignments */}
           {/* [S-14] Subtasks */}
           {/* [S-15] Study timer */}
@@ -33,6 +35,7 @@ export function App() {
       {/* [S-02] Course ratings page (#/courses) */}
       {hash === '#/start-by' ? <StartByPage /> : null}{/* [S-03] Start-by page (#/start-by) */}
       {hash === '#/remaining-hours' ? <RemainingHoursPage /> : null}{/* [S-07] Remaining hours page (#/remaining-hours) */}
+      {hash === '#/warnings' ? <WarningsPage /> : null}{/* [S-09] Course-balance & start-by warnings page (#/warnings) */}
     </main>
   );
 }

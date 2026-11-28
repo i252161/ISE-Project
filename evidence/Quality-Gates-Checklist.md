@@ -241,3 +241,24 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Any design change recorded in the ADR or decision log | ☑ | `docs/design/api-contract.md` §1.1 | No design change; a report records activity without changing the version, as the contract already says |
 | 4 | Previously accepted slices re-checked | ☑ | `Test-Evidence.md`, row "S-07 / regression" | 99 of 99 after merging `main` into S-07 and again on `main` |
 | 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #14, `5de2db4` | No new migration; the tests apply every migration to an empty database. Merged without a peer review |
+
+## Record: S-09 Course-balance and start-by warnings
+
+**Slice:** S-09 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-09-balance-warnings.md` | |
+| 1 | Requirement IDs linked | ☑ | Workflow log row 15 | FR-08, BR-03, BR-10 |
+| 1 | Acceptance criteria clear | ☑ | Workflow log row 15 | |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | Workflow log row 15 | Five decisions recorded there |
+| 2 | Core behaviour checked by a team member | ☑ | Test-Evidence S-09 browser rows | Checked by Rehan (author) in the browser, 2026-11-29 |
+| 2 | Important negative cases checked | ☑ | Test-Evidence S-09 rows | 401, other Student, each R3-A condition failing |
+| 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☑ | Test-Evidence S-09 rows | Advisory Wed/Thu/Fri, 7 and 3 day boundaries, Karachi day |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | Workflow log row 15 | No violations (67 modules, 156 dependencies) |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | Workflow log row 15 | |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | Workflow log row 15 | No new packages; no browser storage |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | `data-access/balance-warnings/queries.ts` | Boundary check clean |
+| 3 | Any design change recorded in the ADR or decision log | ☐ | | Five S-09 decisions are in the Workflow log; tell Subhan if they should go into decision-log.md |
+| 4 | Previously accepted slices re-checked | ☑ | Test-Evidence S-09 regression row | Full suite 146 passed |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet |
