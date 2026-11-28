@@ -1,6 +1,11 @@
 import Fastify, { FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import { sessions } from '../data-access/index';
+import { registerAssignmentRoutes } from './assignments/routes';
+import { registerAvailabilityRoutes } from './availability/routes';
+import { registerStartByRoutes } from './start-by/routes';
+import { registerRemainingHoursRoutes } from './remaining-hours/routes';
+import { registerSubtaskRoutes } from './subtasks/routes';
 
 // The API Layer reaches the Data Access Layer only through `sessions` (agent.md §4.3, DL-44).
 type SessionPrincipal = NonNullable<Awaited<ReturnType<typeof sessions.validate>>>;
@@ -16,7 +21,7 @@ const SESSION_COOKIE = 'sid';
 // Everything else requires a valid session (E-02).
 const PUBLIC_ROUTES = new Set(['GET /api/health', 'POST /api/demo/session']);
 
-export async function buildApp(options: { logger?: boolean } = {}): Promise<FastifyInstance> {
+export async function buildApp(options: { logger?: boolean; clock?: () => Date } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ?? true });
 
   await app.register(cookie);
@@ -69,16 +74,23 @@ export async function buildApp(options: { logger?: boolean } = {}): Promise<Fast
     return { ok: true };
   });
 
+  // [E-05] Assignment list and detail (read-only)
+  registerAssignmentRoutes(app);
+
   // --- Slice route registration (one line per slice, DL-55) ---
   // [S-01] Availability routes
+  registerAvailabilityRoutes(app, { clock: options.clock });
   // [S-02] Course rating routes
   // [S-03] Start-by date & manual effort routes
+  registerStartByRoutes(app);
   // [S-04] Allocation & shortage suggestion routes
   // [S-07] Remaining hours progress report routes
+  registerRemainingHoursRoutes(app);
   // [S-08] Assignment status routes
   // [S-09] Course-balance & start-by warning routes
   // [S-10] Manual deadline routes
   // [S-14] Subtasks routes
+  registerSubtaskRoutes(app);
   // [S-15] Study timer routes
   // [S-16] Search, filter & sort routes
   // [S-19] Recurring weekly availability baseline routes
