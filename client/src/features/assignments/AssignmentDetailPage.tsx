@@ -10,6 +10,7 @@ import {
   type AssignmentDetail
 } from './api';
 import { muted, sampleBadge, slot } from './styles';
+import { SubtasksSlot } from '../subtasks/SubtasksSlot';
 
 /**
  * E-05 read-only assignment detail (wireframes.md §4).
@@ -77,7 +78,10 @@ export function AssignmentDetailPage({ id }: { id: string }) {
           <section data-slice-slot="S-08-status" style={slot}>Status controls: not built yet (S-08)</section>
           <section data-slice-slot="S-09-balance-warnings" style={slot}>Warnings: not built yet (S-09)</section>
           <section data-slice-slot="S-10-student-deadline" style={slot}>Your own deadline: not built yet (S-10)</section>
-          <section data-slice-slot="S-14-subtasks" style={slot}>Subtasks: not built yet (S-14)</section>
+          <section data-slice-slot="S-14-subtasks" style={slot}>
+            <h3>Subtasks</h3>
+            <SubtasksSlot assignmentId={a.id} />
+          </section>
           <section data-slice-slot="S-15-study-timer" style={slot}>Study timer: not built yet (S-15)</section>
         </>
       )}
