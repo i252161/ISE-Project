@@ -283,3 +283,24 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Design changes recorded | ☑ | decision-log.md DL-41 | No design change |
 | 4 | Previously accepted slices re-checked | ☑ | PR #29 full suite | 143/143 passed, including S-03 and S-07 |
 | 4 | Merged and runs from a clean start | ☐ | PR #29 | Still in review; not merged |
+
+## Record: S-09 Course-balance and start-by warnings
+
+**Slice:** S-09 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-09-balance-warnings.md` | |
+| 1 | Requirement IDs linked | ☑ | Workflow log row 17 | FR-08, BR-03, BR-10 |
+| 1 | Acceptance criteria clear | ☑ | Workflow log row 17 | |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | Workflow log row 17 | Five decisions recorded there |
+| 2 | Core behaviour checked by a team member | ☑ | Test-Evidence S-09 browser rows | Checked by Rehan (author) in the browser, 2026-11-29 |
+| 2 | Important negative cases checked | ☑ | Test-Evidence S-09 rows | 401, other Student, each R3-A condition failing |
+| 2 | Relevant EP/BVA cases checked (or "not applicable" with reason) | ☑ | Test-Evidence S-09 rows | Advisory Wed/Thu/Fri, 7 and 3 day boundaries, Karachi day |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | Workflow log row 17 | No violations (67 modules, 156 dependencies) |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | Workflow log row 17 | |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | Workflow log row 17 | No new packages; no browser storage |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☑ | `data-access/balance-warnings/queries.ts` | Boundary check clean |
+| 3 | Any design change recorded in the ADR or decision log | ☐ | | Five S-09 decisions are in the Workflow log; tell Subhan if they should go into decision-log.md |
+| 4 | Previously accepted slices re-checked | ☑ | Test-Evidence S-09 regression row | Full suite 146 passed |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet |

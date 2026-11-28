@@ -4,6 +4,7 @@ import { runMigrations } from './migrate';
 import { createSessions } from './sessions';
 import { createAvailability } from './availability';
 import { createSubtaskQueries } from './subtasks';
+import { createBalanceWarningQueries } from './balance-warnings/queries';
 
 let pool: Pool | null = null;
 
@@ -37,6 +38,9 @@ export const availability = createAvailability(() => getPool());
 
 // [S-14] Subtask data access (DL-55 marked line)
 export const subtaskQueries = createSubtaskQueries(() => getPool());
+
+// [S-09] Balance warning data access (DL-55 marked line)
+export const balanceWarningQueries = createBalanceWarningQueries(() => getPool());
 
 // [S-03] Start-by date & manual effort queries
 export { startByQueries } from './start-by/queries';
