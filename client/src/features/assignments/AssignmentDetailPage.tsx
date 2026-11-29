@@ -14,6 +14,7 @@ import { SubtasksSlot } from '../subtasks/SubtasksSlot';
 import { WarningsSlot } from '../balance-warnings/WarningsSlot';
 import { StudyTimerSlot } from '../study-timer/StudyTimerSlot'; // [S-15] assignment detail timer
 import { ManualDeadlineSlot } from '../manual-deadline/ManualDeadlineSlot'; // [S-10] manual deadline editor
+import { StatusSlot } from '../status/StatusSlot'; // [S-08] assignment status controls
 import { StartByAssignmentSlot } from '../start-by/StartByPage';
 import { RemainingHoursAssignmentSlot } from '../remaining-hours/RemainingHoursPage';
 
@@ -86,7 +87,7 @@ slice/S-03-S-07-detail-slots
           <section data-slice-slot="S-04-allocation" style={slot}><a href={`#/allocation/${encodeURIComponent(a.id)}`}>View and adjust daily allocation</a></section>
           <section data-slice-slot="S-07-remaining-hours" style={slot}>Remaining-hours report: not built yet (S-07)</section>
 main
-          <section data-slice-slot="S-08-status" style={slot}>Status controls: not built yet (S-08)</section>
+          <section data-slice-slot="S-08-status" style={slot}><StatusSlot key={a.id} assignmentId={a.id} status={a.status} submissionStatus={a.submissionStatus} isSample={a.isSample} version={a.version} onSaved={(next) => setA((current) => current ? { ...current, ...next } : current)} /></section>
           <section data-slice-slot="S-09-balance-warnings" style={slot}>
             <h3>Warnings</h3>
             <WarningsSlot assignmentId={a.id} />

@@ -28,6 +28,8 @@ export type { AssignmentAllocation, SaveAllocationResult } from './allocation/se
 export { submitRemainingHours, validateRemainingHoursBody } from './remaining-hours/service';
 export type { RemainingHoursReport, SubmitRemainingHoursResult } from './remaining-hours/service';
 // [S-08] Assignment status exports
+export { setAssignmentStatus, validateStatusBody } from './status/index';
+export type { AssignmentStatusResult, AssignmentStatusServiceResult, AssignmentStatusValue } from './status/index';
 // [S-09] Course-balance & start-by warning exports
 export { calculateBalanceWarnings, activityWithinDays, calendarDayDistance, daysWithoutActivity } from './balance-warnings/rules';
 export { getBalanceWarnings, toKarachiDay } from './balance-warnings/service';
