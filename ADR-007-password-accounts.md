@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved by Subhan for this implementation on 29 November 2026; group review remains open. Recorded in `decision-log.md` as DL-66. This decision supersedes only ADR-006 Decision 1's no-password choice for the D4 local planner account. Google OAuth and the Google integrations remain deferred.
+Approved by Subhan for this implementation on 29 November 2026, then approved by the group in the team chat on 29 November 2026 (relayed by Ali). Recorded in `decision-log.md` as DL-66. This decision supersedes only ADR-006 Decision 1's no-password choice for the D4 local planner account. Google OAuth and the Google integrations remain deferred.
 
 ## Context
 
