@@ -1,6 +1,7 @@
-import Fastify, { FastifyInstance } from 'fastify';
+import Fastify, { FastifyInstance, FastifyReply } from 'fastify';
 import cookie from '@fastify/cookie';
 import { sessions } from '../data-access/index';
+import { credentialHandling } from '../credential-handling/index';
 import { registerAssignmentRoutes } from './assignments/routes';
 import { registerAvailabilityRoutes } from './availability/routes';
 import { registerCourseRatingRoutes } from './ratings/routes'; // [S-02] Course rating routes
@@ -26,7 +27,22 @@ declare module 'fastify' {
 const SESSION_COOKIE = 'sid';
 
 // Everything else requires a valid session (E-02).
-const PUBLIC_ROUTES = new Set(['GET /api/health', 'POST /api/demo/session']);
+const PUBLIC_ROUTES = new Set([
+  'GET /api/health',
+  'POST /api/demo/session',
+  'POST /api/auth/register',
+  'POST /api/auth/login'
+]);
+
+function setSessionCookie(reply: FastifyReply, sessionId: string, expiresAt: Date): void {
+  reply.setCookie(SESSION_COOKIE, sessionId, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production',
+    path: '/',
+    expires: expiresAt
+  });
+}
 
 export async function buildApp(options: { logger?: boolean; clock?: () => Date } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ?? true });
@@ -58,13 +74,52 @@ export async function buildApp(options: { logger?: boolean; clock?: () => Date }
   app.post('/api/demo/session', async (_request, reply) => {
     const { sessionId, expiresAt } = await sessions.issue(sessions.demoStudentId);
     const principal = await sessions.validate(sessionId);
-    reply.setCookie(SESSION_COOKIE, sessionId, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.COOKIE_SECURE === 'true',
-      path: '/',
-      expires: expiresAt
+    setSessionCookie(reply, sessionId, expiresAt);
+    return { student: principal };
+  });
+
+  app.post('/api/auth/register', async (request, reply) => {
+    const body = request.body && typeof request.body === 'object'
+      ? request.body as Record<string, unknown>
+      : {};
+    const result = await credentialHandling.register({
+      email: body.email,
+      displayName: body.displayName,
+      password: body.password
     });
+    if (result.status === 'invalid') {
+      return reply.code(400).send({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Check the highlighted fields and try again.',
+          fieldErrors: result.fieldErrors
+        }
+      });
+    }
+    if (result.status === 'duplicate-email') {
+      return reply.code(409).send({
+        error: { code: 'EMAIL_IN_USE', message: 'An account already exists for that email address.' }
+      });
+    }
+    const { sessionId, expiresAt } = await sessions.issue(result.student.studentId);
+    const principal = await sessions.validate(sessionId);
+    setSessionCookie(reply, sessionId, expiresAt);
+    return reply.code(201).send({ student: principal });
+  });
+
+  app.post('/api/auth/login', async (request, reply) => {
+    const body = request.body && typeof request.body === 'object'
+      ? request.body as Record<string, unknown>
+      : {};
+    const student = await credentialHandling.authenticate(body.email, body.password);
+    if (!student) {
+      return reply.code(401).send({
+        error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' }
+      });
+    }
+    const { sessionId, expiresAt } = await sessions.issue(student.studentId);
+    const principal = await sessions.validate(sessionId);
+    setSessionCookie(reply, sessionId, expiresAt);
     return { student: principal };
   });
 

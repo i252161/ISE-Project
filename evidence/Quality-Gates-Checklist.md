@@ -340,6 +340,47 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 4 | Previously accepted slices re-checked | ☑ | Test-Evidence S-09 regression row | Full suite 146 passed |
 | 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #33 (merged, merge commit `d6e7815`); Test-Evidence.md rows "Fresh main" | Run by Rehan on `origin/main` at `50a036d` (includes PR #33), 2026-11-29, Windows, existing clone checked out with `git checkout --detach origin/main`: server tests 21 files, 182 tests passed (each test run starts a new empty PostgreSQL database and applies every migration); `check:boundaries` no violations (84 modules, 221 dependencies); client build succeeded (35 modules). No new migration was needed here. Not a new clone and the dev database was not recreated. |
 
+## Record: S-10 Student-entered deadline
+
+**Slice:** S-10 Student-entered deadline **plan.md version:** v04
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-10-manual-deadline.md` | In-scope manual dates for sample undated assignments; Classroom dates deferred to S-12. |
+| 1 | Requirement IDs linked | ☑ | `slices/S-10-manual-deadline.md`; Workflow row 18 | FR-02-AC1/AC2/AC5; BR-02; DL-37, DL-40. |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-10-manual-deadline.md` | Today/future accepted, yesterday rejected; today gives shortage; date labelled Student-entered. |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | DL-37, DL-40, DL-57; Workflow row 18 | Date rules and version conflicts are specified. The API contract §9 null-to-clear discrepancy remains noted in row 18. |
+| 2 | Core behaviour checked by a team member | ☐ | Test-Evidence.md, “S-10 / API BVA and integration” | Automated assertions passed in the recorded run, but the row says Vitest did not exit and reviewer has not re-run; no manual browser check is recorded. |
+| 2 | Important negative cases checked | ☐ | Test-Evidence.md, “S-10 / API BVA and integration” | The test “rejects null, blank, missing and invalid dates without changing the deadline, version or plan” is listed; run was marked Fail because Vitest hung after the passing summary. |
+| 2 | Relevant EP/BVA cases checked (or “not applicable” with reason) | ☐ | Test-Evidence.md, “S-10 / API BVA and integration” | The “BVA: rejects yesterday, accepts today as shortage, and accepts tomorrow” test is listed; summary showed 5 tests passed, but Vitest did not exit and was interrupted. Re-run needed. |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | Test-Evidence.md, “S-10 / final boundary check” | No violations (69 modules, 168 dependencies). |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | Workflow row 18; `slices/S-10-manual-deadline.md` | Row 18 lists the S-10 folders and marked integration lines; it records no other slice folder or new module. |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | Workflow row 18 | No package, boundary-config or migration change is recorded. |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☐ | NOT VERIFIED | The cited S-10 records do not document a separate check for this rule. |
+| 3 | Any design change recorded in the ADR or decision log | ☐ | Workflow row 18; DL-57 | Version checking is recorded; row 18 also notes the unresolved API contract §9 null behavior mismatch. |
+| 4 | Previously accepted slices re-checked | ☐ | Test-Evidence.md, “S-10 / full server regression” | Assertions passed (16 files, 132 tests); Vitest did not exit and was interrupted. Reviewer has not re-run. |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | PR #32; Test-Evidence.md, “S-10 / full server regression” | PR #32 is merged. The cited run was on the S-10 branch; a post-merge clean-start migration run is NOT VERIFIED. |
+
+## Record: S-15 Study timer
+
+**Slice:** S-15 Study timer **plan.md version:** v04
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-15-study-timer.md` | Start, pause, resume, stop; server timestamps; no client timer state. |
+| 1 | Requirement IDs linked | ☑ | `slices/S-15-study-timer.md`; Workflow row 16 | FR-16-AC1–AC9; BR-21; DL-16, DL-34, DL-43. |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-15-study-timer.md` | Includes zero-second saves, paused time exclusion, one running timer, server-side persistence and unchanged effort. |
+| 1 | Blocking open decisions (`plan.md` §4) resolved | ☑ | DL-16, DL-34, DL-43, DL-57; Workflow row 16 | Timer state, activity boundary, zero-second sessions and version writes are specified. |
+| 2 | Core behaviour checked by a team member | ☐ | Test-Evidence.md, “S-15 / FR-16-AC1–AC9” | Four automated tests passed in the recorded run; no browser check is recorded and reviewer has not re-run. |
+| 2 | Important negative cases checked | ☐ | Test-Evidence.md, “S-15 / FR-16-AC1–AC9” | Test names cover paused time, zero-second stop and a second running timer; run was marked Fail because Vitest did not exit. |
+| 2 | Relevant EP/BVA cases checked (or “not applicable” with reason) | ☐ | Test-Evidence.md, “S-15 / FR-16-AC1–AC9” | Zero-duration stop is covered by a named test; passing summary was followed by a Vitest hang and interrupt. Re-run needed. |
+| 3 | Boundary check (dependency-cruiser) passes | ☑ | Test-Evidence.md, “S-15 / architecture” | No violations (65 modules, 151 dependencies). |
+| 3 | Only the 11 agreed backend modules/interfaces used | ☑ | Workflow row 16; `slices/S-15-study-timer.md` | Row 16 lists existing-module folders and approved marked integration lines, including the approved Data Access export block and one assignment test assertion. |
+| 3 | No prohibited technology (agent.md §7.1) | ☑ | Workflow row 16 | No package, boundary-config or migration change is recorded. |
+| 3 | Only the Data Access Layer touches PostgreSQL | ☐ | NOT VERIFIED | The cited S-15 records do not document a separate check for this rule. |
+| 3 | Any design change recorded in the ADR or decision log | ☑ | DL-16, DL-34, DL-43, DL-57; Workflow row 16 | Approved Data Access export-slot gap is recorded in row 16; no migration was added. |
+| 4 | Previously accepted slices re-checked | ☐ | Test-Evidence.md, “S-15 / regression” | Assertions passed (15 files, 127 tests); Vitest did not exit and was interrupted. Reviewer has not re-run. |
+| 4 | Merged and runs from a clean start (migrations apply) | ☐ | PR #31; PR #34; Test-Evidence.md, “S-15 / regression” | Both PRs are in merge history. The cited suite was run before merge; a post-merge clean-start migration run is NOT VERIFIED. |
 ## Record: S-08 Assignment status
 
 **Slice:** S-08 **plan.md version:** v03

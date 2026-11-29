@@ -7,6 +7,8 @@ export interface SessionPrincipal {
   studentId: string;
   displayName: string;
   timeZone: string;
+  email: string | null;
+  isSample: boolean;
 }
 
 const SESSION_ID_PATTERN = /^[0-9a-f]{64}$/;
@@ -71,10 +73,14 @@ export function createSessions(getPool: () => Pool) {
         student_id: string;
         display_name: string;
         time_zone: string;
+        email: string | null;
+        is_sample: boolean;
       }>(
-        `SELECT s.student_id, st.display_name, st.time_zone
+        `SELECT s.student_id, st.display_name, st.time_zone, st.is_sample,
+                pc.email_normalized AS email
            FROM app_sessions s
            JOIN students st ON st.id = s.student_id
+           LEFT JOIN password_credentials pc ON pc.student_id = st.id
           WHERE s.token_hash = $1 AND s.expires_at > now()`,
         [hashSessionId(sessionId)]
       );
@@ -82,7 +88,13 @@ export function createSessions(getPool: () => Pool) {
       if (!row) {
         return null;
       }
-      return { studentId: row.student_id, displayName: row.display_name, timeZone: row.time_zone };
+      return {
+        studentId: row.student_id,
+        displayName: row.display_name,
+        timeZone: row.time_zone,
+        email: row.email,
+        isSample: row.is_sample
+      };
     },
 
     async expire(sessionId: string): Promise<void> {

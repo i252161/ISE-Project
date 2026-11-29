@@ -29,6 +29,16 @@ The following is the minimum persisted contract required by the committed slices
 | `is_sample` | boolean | Required, default false |
 | `created_at`, `updated_at` | timestamptz | Required |
 
+### `password_credentials` (D4 local accounts, ADR-007 / DL-66)
+| Column | Type | Rules |
+|---|---|---|
+| `student_id` | uuid | Primary key and FK → students; cascade on account deletion |
+| `email_normalized` | text | Required, unique, trimmed and lowercase; login identifier (mailbox ownership is not verified) |
+| `password_hash` | text | Required; versioned scrypt encoding with random salt and parameters; never returned by the API |
+| `failed_attempts` | integer | Required, default 0; ten consecutive failures lock login for 15 minutes |
+| `locked_until` | timestamptz | Nullable; lock expiry |
+| `created_at`, `updated_at` | timestamptz | Required |
+
 ### `courses`
 | Column | Type | Rules |
 |---|---|---|
@@ -192,6 +202,7 @@ Location: `server/src/data-access/migrations/` (DL-45).
 | `0012` | S-16 search/filter |
 | `0013` | S-19 weekly baseline (reserve) |
 | `0014` | E-02 demo session: `app_sessions` only (it references `students` from `0001`). Not a slice reservation; it is the only table outside this document |
+| `0015` | D4 password accounts: `password_credentials` (ADR-007 / DL-66) |
 
 The foundation migration creates all tables. A reserved slice migration is used only if the slice proves the foundation contract omitted a required schema change; do not create empty migrations.
 
@@ -211,6 +222,7 @@ The foundation migration creates all tables. A reserved slice migration is used 
 | S-15 | `study_timer_sessions` |
 | S-16 | `assignments` (title, course, deadlines, submission status) |
 | S-19 reserve | `weekly_availability_baselines`; `study_availability` individual-entry precedence |
+| D4 account auth | `students`; `password_credentials`; `app_sessions` |
 
 ## 7. Acceptance check: can every committed slice be built without new columns?
 
@@ -234,4 +246,3 @@ Everything else maps without change (see §6). Derived values stay out of the da
 5. **Half-hour steps.** The CHECK constraints are a backstop only. PostgreSQL rounds to `numeric(n,1)` before checking, so 1.25 (→ 1.3) is rejected but 0.96 (→ 1.0) is silently accepted. **The API must validate every hour value before writing** (DL-41, DL-49).
 6. **Deleting an assignment cascades** to its subtasks, overrides, reports and timer sessions (FR-13-AC3).
 7. **Session table.** `app_sessions` belongs to E-02, not to this document (migration 0014).
-

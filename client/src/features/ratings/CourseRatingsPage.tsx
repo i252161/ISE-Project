@@ -42,6 +42,17 @@ export function CourseRatingsPage() {
     setCourses(body.courses);
   }
 
+  async function retryLoad() {
+    setLoading(true);
+    try {
+      await refreshCourses();
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : 'Could not load courses.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
     refreshCourses()
       .catch((error: unknown) => setPageError(error instanceof Error ? error.message : 'Could not load courses.'))
@@ -73,7 +84,7 @@ export function CourseRatingsPage() {
   return (
     <section aria-labelledby="course-ratings-title">
       <h2 id="course-ratings-title">Course ratings</h2>
-      {pageError ? <p role="alert">{pageError}</p> : null}
+      {pageError ? <><p role="alert">{pageError}</p><button type="button" disabled={loading} onClick={() => void retryLoad()}>{loading ? 'Loading…' : 'Try again'}</button></> : null}
       {loading ? <p>Loading courses…</p> : null}
       {!loading && courses.length === 0 && !pageError ? <p>No courses yet.</p> : null}
       <ul>

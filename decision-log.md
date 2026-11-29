@@ -1,6 +1,6 @@
 # Decision Log
 
-Project: Google Classroom-Linked AI Academic Deadline Planner. Referenced by ADR-001 to ADR-006, by step-2-architectural-decisions.md and by ASRs_and_Architectural_Drivers.md. Last updated 29 November 2026. DL-02, DL-13, DL-14 and DL-15 were closed later the same day. DL-16 was added after the PRD gained FR-15 to FR-17. DL-17 was added when the ADRs were aligned to the validated PRD. DL-18 to DL-41 were added on 27 November 2026 after the D4 decision meeting (plan.md v02, §4.1). DL-42 to DL-54 were added later the same day as corrections and gap resolutions; DL-21 and DL-39 are marked as superseded rather than rewritten. DL-55 (contract-first foundation) and DL-56 (team assignment) were added for plan.md v03. DL-60 to DL-65 record implementation decisions and a contract discrepancy identified during slice reviews.
+Project: Google Classroom-Linked AI Academic Deadline Planner. Referenced by ADR-001 to ADR-006, by step-2-architectural-decisions.md and by ASRs_and_Architectural_Drivers.md. Last updated 29 November 2026. DL-02, DL-13, DL-14 and DL-15 were closed later the same day. DL-16 was added after the PRD gained FR-15 to FR-17. DL-17 was added when the ADRs were aligned to the validated PRD. DL-18 to DL-41 were added on 27 November 2026 after the D4 decision meeting (plan.md v02, §4.1). DL-42 to DL-54 were added later the same day as corrections and gap resolutions; DL-21 and DL-39 are marked as superseded rather than rewritten. DL-55 (contract-first foundation) and DL-56 (team assignment) were added for plan.md v03. DL-60 to DL-66 record implementation decisions and a contract discrepancy identified during slice reviews.
 
 **Status values:**
 
@@ -606,6 +606,12 @@ Rule from the ASR file: an unresolved Open Question is not approved behaviour. E
 - **Alternatives considered:** empty arrays for unbuilt parts (indistinguishable from "none"); each slot fetching only its own route (the contract already puts these parts in the detail response); a router package (a new package needs a team decision).
 - **Used by:** E-05, S-01, S-02, S-03, S-04, S-07 to S-10, S-14 to S-16.
 
+### DL-66: D4 password-backed planner accounts
+
+- **Status:** Approved by Subhan for this implementation on 29 November 2026; group review remains open. Recorded in ADR-007.
+- **Decision:** D4 supports sign-up and sign-in with a normalized email identifier and a 12–128 character password hashed with versioned scrypt (random 16-byte salt). Registration creates a non-sample Student in one Data Access transaction. Credential Handling validates and verifies credentials; failed logins return a generic response and ten consecutive failures lock the account for 15 minutes. Successful registration and login use the existing server-side application session and HttpOnly, SameSite=Lax cookie (Secure in production). The Demo Student remains available only through an explicit demo action. Password reset and email verification are not available because there is no email service; the UI must state this gap.
+- **Supersedes:** ADR-006 Decision 1 and its no-password rationale only for local D4 planner accounts. Google OAuth and the remaining decisions in ADR-006 stay deferred or unchanged.
+- **Used by:** ADR-007, migration `0015_password_accounts.sql`, Credential Handling, Data Access Layer, API Layer and PWA Client.
 ### DL-60: S-09 confirmed Not Started input
 
 - **Status:** Recorded from the S-09 implementation and evidence.

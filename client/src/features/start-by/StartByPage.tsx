@@ -30,6 +30,18 @@ interface AssignmentPlanningItem {
   version: number;
 }
 
+const statusLabels: Record<AssignmentPlanningItem['status'], string> = {
+  not_started: 'Not started',
+  already_started: 'Already started',
+  finished: 'Finished'
+};
+
+const submissionLabels: Record<AssignmentPlanningItem['submissionStatus'], string> = {
+  submitted: 'Submitted',
+  not_submitted: 'Not submitted',
+  unavailable: 'Unavailable'
+};
+
 interface StudentPlanResponse {
   studentId: string;
   today: string;
@@ -67,19 +79,23 @@ export function StartByPage({ assignmentId, onSaved }: { assignmentId?: string; 
 
   const loadPlan = useCallback(async () => {
     setLoadError(null);
-    const res = await fetch('/api/planning', { credentials: 'same-origin' });
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setLoadError(body?.error?.message ?? `Could not load planning data (HTTP ${res.status}).`);
-      return;
+    try {
+      const res = await fetch('/api/planning', { credentials: 'same-origin' });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setLoadError(body?.error?.message ?? `Could not load planning data (HTTP ${res.status}).`);
+        return;
+      }
+      const data = (await res.json()) as StudentPlanResponse;
+      setPlan(data);
+      const nextDrafts: Record<string, string> = {};
+      for (const item of data.assignments) {
+        nextDrafts[item.assignmentId] = item.effortHours === null ? '' : String(item.effortHours);
+      }
+      setDrafts(nextDrafts);
+    } catch {
+      setLoadError('Could not load planning data. Check your connection and try again.');
     }
-    const data = (await res.json()) as StudentPlanResponse;
-    setPlan(data);
-    const nextDrafts: Record<string, string> = {};
-    for (const item of data.assignments) {
-      nextDrafts[item.assignmentId] = item.effortHours === null ? '' : String(item.effortHours);
-    }
-    setDrafts(nextDrafts);
   }, []);
 
   useEffect(() => {
@@ -126,13 +142,15 @@ export function StartByPage({ assignmentId, onSaved }: { assignmentId?: string; 
 
       await loadPlan();
       onSaved?.();
+    } catch {
+      setErrors((prev) => ({ ...prev, [item.assignmentId]: 'Could not save effort. Check your connection and try again.' }));
     } finally {
       setSavingId(null);
     }
   }
 
   if (loadError) {
-    return <p role="alert">{loadError}</p>;
+    return <section><p role="alert">{loadError}</p><button type="button" onClick={() => void loadPlan()}>Try again</button></section>;
   }
 
   if (!plan) {
@@ -188,8 +206,8 @@ export function StartByPage({ assignmentId, onSaved }: { assignmentId?: string; 
                       </span>
                     )}
                     <div style={{ fontSize: '0.875rem', color: '#374151', marginTop: '0.2rem' }}>
-                      Deadline: {item.applicableDeadline ?? 'None'} · Status: {item.status} · Submission:{' '}
-                      {item.submissionStatus}
+                      Deadline: {item.applicableDeadline ?? 'None'} · Status: {statusLabels[item.status]} · Submission:{' '}
+                      {submissionLabels[item.submissionStatus]}
                     </div>
                   </div>
                   <div style={{ fontWeight: 600 }}>{formatResultLabel(item)}</div>

@@ -18,9 +18,11 @@ export const headCell: CSSProperties = { ...cell, borderBottom: '2px solid #94a3
 export const muted: CSSProperties = { color: '#64748b' };
 
 export const slot: CSSProperties = {
-  border: '1px dashed #94a3b8',
-  borderRadius: 6,
-  padding: '0.5rem 0.75rem',
-  margin: '0.5rem 0',
-  color: '#64748b'
+  border: '1px solid #e4e9f5',
+  borderRadius: 14,
+  padding: '1rem 1.1rem',
+  margin: '0.85rem 0',
+  color: '#25324b',
+  background: 'linear-gradient(135deg, #ffffff 0%, #f8faff 100%)',
+  boxShadow: '0 5px 16px rgba(25, 38, 75, 0.045)'
 };

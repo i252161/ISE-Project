@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   fetchAssignment,
   formatDay,
@@ -28,25 +28,30 @@ import { RemainingHoursAssignmentSlot } from '../remaining-hours/RemainingHoursP
 export function AssignmentDetailPage({ id }: { id: string }) {
   const [a, setA] = useState<AssignmentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const requestSequence = useRef(0);
 
-  useEffect(() => {
-    let live = true;
+  const load = useCallback(() => {
+    const sequence = ++requestSequence.current;
     setA(null);
     setError(null);
     fetchAssignment(id)
-      .then((detail) => live && setA(detail))
-      .catch((err: Error) => live && setError(err instanceof NotFound ? 'This assignment does not exist.' : err.message));
-    return () => {
-      live = false;
-    };
+      .then((detail) => { if (sequence === requestSequence.current) setA(detail); })
+      .catch((err: Error) => {
+        if (sequence === requestSequence.current) setError(err instanceof NotFound ? 'This assignment does not exist.' : err.message);
+      });
   }, [id]);
+
+  useEffect(() => {
+    load();
+    return () => { requestSequence.current += 1; };
+  }, [load]);
 
   return (
     <section aria-labelledby="assignment-title">
       <p>
         <a href="#/assignments">← Assignments</a>
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && <><p role="alert">{error}</p>{!(error === 'This assignment does not exist.') && <button type="button" onClick={load}>Try again</button>}</>}
       {!a && !error && <p>Loading…</p>}
       {a && (
         <>

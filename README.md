@@ -23,7 +23,7 @@ Open three terminals in the repository root. Use `--prefix`; never run `npm inst
 4. **Terminal 2, the server:** `npm --prefix server run dev`
    This builds the server with `tsc` and runs `node dist/main.js` on port 3000. It does not watch for changes: stop it with Ctrl+C and start it again after you change code or switch branch.
 5. **Terminal 3, the client:** `npm --prefix client run dev`
-   Open http://localhost:5173 in Chrome. The app opens a demo session by itself (the "Demo Student"); there is no login.
+   Open http://localhost:5173 in Chrome. Sign in or create an account; choose **Continue with demo data** to open the seeded Demo Student. The demo session is no longer created automatically.
 
 ## Test and check
 
@@ -31,11 +31,17 @@ Open three terminals in the repository root. Use `--prefix`; never run `npm inst
 - **Module boundaries:** `npm --prefix server run check:boundaries` (dependency-cruiser; a warning about a global install is not a violation).
 - **Client build:** `npm --prefix client run build`
 
-Last full run on `main` (Ahmad, Windows, 2026-11-29, commit `288529b`): server tests 24 files, 210 passed; boundaries no violations (91 modules, 249 dependencies); server and client builds succeeded (client 40 modules). Details: `evidence/Test-Evidence.md`.
+### Local account authentication
+
+Password accounts use the server-side PostgreSQL database and migration `0015_password_accounts.sql`. Registration requires a valid email identifier, a display name, and a 12–128 character password. The password is stored as a versioned scrypt hash, and ten consecutive login failures lock an account for 15 minutes. Set `COOKIE_SECURE=true` when serving over HTTPS; production mode also marks the session cookie Secure.
+
+This D4 build has no email delivery, mailbox verification, password reset or account-recovery service. Do not use it for real student accounts until those controls and operational review are in place. The planner's date calculations currently use `Asia/Karachi`.
+
+Last full run on `main` (Ahmad, Windows, 2026-11-29, commit `4094927`): server tests 24 files, 213 passed; boundaries no violations (92 modules, 256 dependencies); server and client builds succeeded (client 41 modules). Details: `evidence/Test-Evidence.md`.
 
 ## Sample data
 
-The sample data (5 courses, 56 assignments, availability, ratings, reports, subtasks) is marked "Sample data" in the app. Its dates follow today's date, so **run `npm --prefix server run seed:sample` again after midnight**. With the default sample availability (4 hours a day) many assignments show "short by ... h" instead of a start-by date, and no balance warning appears. Enter more hours on the Availability page (for example 12 hours a day) to see start-by dates and warnings.
+The sample data (5 courses, 56 assignments, availability, ratings, reports, subtasks) is marked "Sample data" in the app. Its dates follow today's date, so **run `npm --prefix server run seed:sample` again after midnight**. With the default 4 hours a day, many assignments show a shortage instead of a start-by date; the Technical Writing case is set up to show a possible-imbalance notice (covered by `sample-demo.test.ts`). More availability changes the start-by results.
 
 ## How the code is organised
 

@@ -16,6 +16,8 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
   const [titleError, setTitleError] = useState('');
   const [conflictMessage, setConflictMessage] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -26,6 +28,8 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
   }, [assignmentId]);
 
   async function addSubtask() {
+    if (adding) return;
+    setAdding(true);
     setTitleError('');
     setConflictMessage('');
     try {
@@ -35,10 +39,14 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
     } catch (err) {
       const error = err as Error & { payload?: { error?: { fieldErrors?: Record<string, string> } } };
       setTitleError(error.payload?.error?.fieldErrors?.title ?? error.message);
+    } finally {
+      setAdding(false);
     }
   }
 
   async function saveRename(subtask: Subtask) {
+    if (busyId) return;
+    setBusyId(subtask.id);
     setTitleError('');
     setConflictMessage('');
     try {
@@ -48,10 +56,14 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
       setEditingTitle('');
     } catch (err) {
       handlePatchError(err, subtask.id);
+    } finally {
+      setBusyId(null);
     }
   }
 
   async function toggleSubtask(subtask: Subtask) {
+    if (busyId) return;
+    setBusyId(subtask.id);
     setTitleError('');
     setConflictMessage('');
     try {
@@ -59,6 +71,8 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
       setItems((current) => current.map((item) => item.id === saved.id ? saved : item));
     } catch (err) {
       handlePatchError(err, subtask.id);
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -77,6 +91,8 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
   }
 
   async function removeSubtask(subtask: Subtask) {
+    if (busyId || !window.confirm(`Delete “${subtask.title}”? This cannot be undone.`)) return;
+    setBusyId(subtask.id);
     setConflictMessage('');
     setTitleError('');
     try {
@@ -84,6 +100,8 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
       setItems((current) => current.filter((item) => item.id !== subtask.id));
     } catch (err) {
       handlePatchError(err, subtask.id);
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -97,6 +115,7 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
               <input
                 type="checkbox"
                 checked={subtask.isCompleted}
+                disabled={busyId !== null}
                 onChange={() => void toggleSubtask(subtask)}
                 aria-label={`Mark ${subtask.title} ${subtask.isCompleted ? 'not completed' : 'completed'}`}
               />
@@ -107,20 +126,20 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
                     onChange={(event) => setEditingTitle(event.target.value)}
                     aria-label={`Rename ${subtask.title}`}
                   />
-                  <button type="button" onClick={() => void saveRename(subtask)}>Save</button>
-                  <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                  <button type="button" disabled={busyId !== null} onClick={() => void saveRename(subtask)}>Save</button>
+                  <button type="button" disabled={busyId !== null} onClick={() => setEditingId(null)}>Cancel</button>
                 </>
               ) : (
                 <>
                   <span>{subtask.title}</span>
-                  <button type="button" onClick={() => {
+                  <button type="button" disabled={busyId !== null} onClick={() => {
                     setEditingId(subtask.id);
                     setEditingTitle(subtask.title);
                     setTitleError('');
                   }}>Edit</button>
                 </>
               )}
-              <button type="button" onClick={() => void removeSubtask(subtask)}>Delete</button>
+              <button type="button" disabled={busyId !== null} onClick={() => void removeSubtask(subtask)}>Delete</button>
             </li>
           ))}
         </ul>
@@ -135,7 +154,7 @@ export function SubtasksSlot({ assignmentId }: { assignmentId: string }) {
             placeholder="New subtask"
           />
         </label>
-        <button type="button" onClick={() => void addSubtask()}>Add</button>
+        <button type="button" disabled={adding} onClick={() => void addSubtask()}>{adding ? 'Adding…' : 'Add'}</button>
         {titleError && <p role="alert">{titleError}</p>}
         {conflictMessage && <p role="alert">{conflictMessage}</p>}
       </div>
