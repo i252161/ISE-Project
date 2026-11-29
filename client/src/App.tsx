@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AssignmentsRoute, useHash } from './features/assignments/AssignmentsRoute';
 import { AvailabilityPage } from './features/availability/AvailabilityPage';
 import { StartByPage } from './features/start-by/StartByPage';
@@ -8,12 +9,35 @@ import { CourseRatingsPage } from './features/ratings/CourseRatingsPage'; // [S-
 
 import { WarningsPage } from './features/balance-warnings/WarningsPage';
 
+// Marks the navigation link of the current page (first match only) with aria-current="page".
+function useCurrentNavLink(hash: string) {
+  useEffect(() => {
+    const page = hash.split('/').slice(0, 2).join('/');
+    let marked = false;
+    document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Primary navigation"] a').forEach((link) => {
+      const isCurrent = !marked && link.getAttribute('href') === page;
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'page');
+        // On phones the tab bar scrolls sideways: keep the current tab in view.
+        link.parentElement?.parentElement?.scrollTo?.({ left: link.offsetLeft - 16 });
+        marked = true;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }, [hash]);
+}
+
 export function App() {
   const hash = useHash();
+  useCurrentNavLink(hash);
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 900, margin: '2rem auto', padding: '0 1rem' }}>
-      <h1>AI Academic Deadline Planner</h1>
-      <p><strong>Sample data</strong></p>
+    <main>
+      <div className="app-bar">
+      <header className="app-header">
+        <h1>AI Academic Deadline Planner</h1>
+        <p className="sample-notice">Sample data</p>
+      </header>
       <nav aria-label="Primary navigation">
         <ul>
           <li><a href="#/assignments">Assignments</a></li>{/* [E-05] Assignment list */}
@@ -34,6 +58,7 @@ export function App() {
           {/* [S-19] Recurring weekly availability baseline */}
         </ul>
       </nav>
+      </div>
       {/* --- Pages (one line per page). Each page shows itself only for its own #/<page> hash (DL-59). --- */}
       <AssignmentsRoute />{/* [E-05] #/assignments and #/assignments/<id> */}
       {hash === '#/availability' ? <AvailabilityPage /> : null}{/* [S-01] Availability page (#/availability) */}
