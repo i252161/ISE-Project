@@ -17,6 +17,8 @@ export function AvailabilityPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -35,15 +37,19 @@ export function AvailabilityPage() {
       })
       .catch(() => {
         if (active) setMessage('Could not load availability.');
-      });
+      })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
   async function saveAvailability() {
     setMessage('');
+    setSaving(true);
     const nextErrors: Record<string, string> = {};
     const nextDays = [...days];
+    let requestFailed = false;
 
+    try {
     for (let index = 0; index < days.length; index += 1) {
       const day = days[index]!;
       const raw = drafts[day.date] ?? '';
@@ -63,12 +69,19 @@ export function AvailabilityPage() {
         }
       }
 
-      const response = await fetch(`/api/availability/${day.date}`, {
-        method: 'PUT',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hours })
-      });
+      let response: Response;
+      try {
+        response = await fetch(`/api/availability/${day.date}`, {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hours })
+        });
+      } catch {
+        nextErrors[day.date] = 'Could not save this day because the server could not be reached.';
+        requestFailed = true;
+        continue;
+      }
       if (!response.ok) {
         const payload = await response.json() as { error?: { fieldErrors?: Record<string, string> } };
         nextErrors[day.date] = payload.error?.fieldErrors?.hours
@@ -86,12 +99,20 @@ export function AvailabilityPage() {
     setErrors(nextErrors);
     setDays(nextDays);
     if (Object.keys(nextErrors).length === 0) setMessage('Availability saved.');
+    else if (requestFailed) setMessage('Some days could not be saved. Review the errors and try again.');
+    } catch {
+      setMessage('Availability could not be saved. Check your connection and try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <section>
       <h2>Study availability</h2>
       <p>Set the hours you can study each day. Blank means Unknown.</p>
+      {loading && <p role="status">Loading availability…</p>}
+      {!loading && days.length === 0 && <p role="status">No availability days were returned.</p>}
       <table>
         <thead>
           <tr><th>Day / Date</th><th>Available hours</th><th>State</th></tr>
@@ -117,8 +138,8 @@ export function AvailabilityPage() {
           ))}
         </tbody>
       </table>
-      <button type="button" onClick={saveAvailability}>Save availability</button>
-      {message && <p role="status">{message}</p>}
+      <button type="button" disabled={loading || saving || days.length === 0} onClick={() => void saveAvailability()}>{saving ? 'Saving…' : 'Save availability'}</button>
+      {message && <p role={message.toLowerCase().includes('could not') || message.toLowerCase().includes('some days') ? 'alert' : 'status'}>{message}</p>}
     </section>
   );
 }

@@ -35,7 +35,9 @@ describe('E-02 sessions group (data-access)', () => {
     expect(principal).toEqual({
       studentId: sessions.demoStudentId,
       displayName: 'Demo Student',
-      timeZone: 'Asia/Karachi'
+      timeZone: 'Asia/Karachi',
+      email: null,
+      isSample: true
     });
   });
 

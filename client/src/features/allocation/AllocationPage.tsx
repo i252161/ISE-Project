@@ -102,7 +102,7 @@ export function AllocationPage({ assignmentId }: { assignmentId: string }) {
       {notice && <p role="status">{notice}</p>}
       {allocation.days.length === 0 && <p>No known available days before this assignment’s deadline.</p>}
       {allocation.days.map((day) => (
-        <form key={day.date} onSubmit={(event) => { event.preventDefault(); void save(day.date); }} style={{ display: 'grid', gridTemplateColumns: 'minmax(12rem, 1fr) minmax(6rem, 1fr) minmax(8rem, auto)', gap: '0.75rem', alignItems: 'center', margin: '0.5rem 0' }}>
+        <form className="allocation-day-form" key={day.date} onSubmit={(event) => { event.preventDefault(); void save(day.date); }}>
           <label htmlFor={`allocation-${day.date}`}>{formatDay(day.date)}{day.overAllocated ? ' — over-allocated' : ''}</label>
           <span>Suggested {formatHours(day.suggestedHours)} · Available {formatHours(day.availableHours)}</span>
           <span>

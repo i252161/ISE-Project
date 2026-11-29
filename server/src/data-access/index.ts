@@ -34,6 +34,10 @@ export async function closePool(): Promise<void> {
  */
 export const sessions = createSessions(() => getPool());
 
+// [DL-66] Password-account persistence used only by Credential Handling.
+import { createPasswordAccountQueries } from './password-accounts/queries';
+export const passwordAccounts = createPasswordAccountQueries(() => getPool());
+
 // [S-02] Course rating exports
 export const ratings = createRatingsQueries(() => getPool());
 export type { CourseRecord, CourseRatingRecord } from './ratings/queries';
