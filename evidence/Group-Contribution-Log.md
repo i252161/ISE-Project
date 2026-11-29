@@ -42,8 +42,8 @@ Counts below include only completed review decisions in the Workflow Evidence Lo
 ## Member confirmation
 
 | Member | Confirms this log is accurate | Date |
+|---|---|---|
 | Ahmad | Yes | 2026-11-29 |
-| | | |
 | | | |
 | | | |
 | | | |
