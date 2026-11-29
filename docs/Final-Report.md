@@ -1,6 +1,8 @@
 # Final Project Report — AI Academic Deadline Planner (D4)
 
-**Repository snapshot:** `main` at `41a7993` (29 November 2026). This report describes the code and documents present on that commit. Git history contains subsequent local/remote branches, but work absent from `main` is reported as not merged.
+**Repository snapshot:** `main` at `41a7993` (29 November 2026). This report describes the code and documents present on that commit.
+
+**Update (29 November 2026, Ali, `main` at `c3bd8be`):** S-08 (PR #50) and S-16 (PR #55) were merged after the snapshot, and Ali ran the Gate 5 final check (PR #54). On `c3bd8be`: server tests 24 files, 210 passed; `check:boundaries` no violations (91 modules, 248 dependencies); both builds pass (Test-Evidence "Fresh main (S-08, S-16, detail-page fix merged)"). The S-08, S-16 and Gate 5 lines below are updated; the rest of the report is unchanged from the snapshot. Git history contains subsequent local/remote branches, but work absent from `main` is reported as not merged.
 
 ## 1. Implemented scope
 
@@ -20,7 +22,7 @@ The product is demonstrated with labelled sample data, not live Google Classroom
 | S-05 | Deferred (DL-19) | Planned AI effort estimate and unreliable flag: FR-04 partial, FR-14 partial, BR-15. Not delivered. |
 | S-06 | Deferred (DL-19) | Planned re-estimation after rating changes: FR-04/FR-14 partial. Not delivered. |
 | S-07 | Merged (PR #14) | FR-07-AC1–AC4/AC6, FR-03-AC5 and BR-03. |
-| S-08 | Not merged | Planned status controls: FR-07-AC5, FR-09-AC2/AC3/AC4/AC6, FR-10-AC2/AC3/AC5 (display). No S-08 implementation is on `main`. |
+| S-08 | Merged (PR #50) | FR-07-AC5, FR-09-AC3/AC4/AC6, FR-10-AC2/AC3/AC5 (display), BR-08, DL-34. Reviewed by Ali (Accept, Workflow row 28). Reminders (FR-09-AC1) and Classroom submission detection stay deferred. |
 | S-09 | Merged (PR #33) | FR-08-AC1–AC6, BR-03 and BR-10. Confirmed Not Started behavior is fixture-only because S-08 is absent; see Workflow row 17. |
 | S-10 | Merged (PR #32) | FR-02-AC1/AC2/AC5 and BR-02 for Student-entered deadlines on undated sample assignments. Classroom deadline changes remain deferred to S-12. |
 | S-11 | Deferred (DL-19) | Google sign-in and Classroom import: FR-01-AC1; related FR-10/FR-14 parts. Not delivered. |
@@ -28,12 +30,12 @@ The product is demonstrated with labelled sample data, not live Google Classroom
 | S-13 | Deferred (DL-19) | Classroom revocation/reconnection: FR-13 and FR-01-AC5. Not delivered. |
 | S-14 | Merged (PR #19) | FR-15-AC1–AC9 and BR-20. Workflow row 12 records Revise; some browser checks are still missing. |
 | S-15 | Merged (PR #31; fix PR #34) | FR-16-AC1–AC9 and BR-21. Timer state is server-side; sessions are separate from effort and activity. |
-| S-16 | Not merged | Planned search, filter and sort: FR-17-AC1–AC9. No S-16 implementation is on `main`. |
+| S-16 | Merged (PR #55) | FR-17-AC1–AC9: title search, course, submission-status and deadline-range filters, deadline sort, clear all. Built by Ali because Ahmad had not started it; merged before the reviewer (Ahmad) recorded a decision (Workflow row 30). |
 | S-17 | Deferred (DL-19) | Device reminders and acknowledgment: FR-11, parts of FR-09/FR-10 and NFR-03. Not delivered. |
 | S-18 | Deferred (DL-19) | Google Calendar: FR-12 and part of NFR-02. Not delivered. |
 | S-19 | Not merged (reserve) | Weekly availability baseline: FR-03-AC6 and BR-17. It is the reserve slice, not one of the 11 committed slices. |
 
-**Delivery boundary:** FR-01 (Google Classroom) and FR-04 AI estimation are **not delivered**. FR-04 supports manual effort entry only (DL-20, DL-35). The demo runs on labelled sample data (DL-19, DL-28). S-05, S-06, S-11, S-12, S-13, S-17 and S-18 are deferred. S-08 and S-16 are in the planned committed scope but are not on `main`; S-19 is an unbuilt reserve. Nine of the eleven committed feature slices are merged, but that count is not a claim that every slice is fully accepted.
+**Delivery boundary:** FR-01 (Google Classroom) and FR-04 AI estimation are **not delivered**. FR-04 supports manual effort entry only (DL-20, DL-35). The demo runs on labelled sample data (DL-19, DL-28). S-05, S-06, S-11, S-12, S-13, S-17 and S-18 are deferred. S-19 is an unbuilt reserve. All eleven committed feature slices are merged (S-08 and S-16 after the snapshot), but that count is not a claim that every slice is fully accepted: S-16 and the PR #53 detail-page fix have no recorded reviewer decision.
 
 ## 2. Architecture and implementation summary
 
@@ -66,8 +68,8 @@ The contract-first foundation (DL-55) established the data model, migration, API
 
 ## 5. Limitations and known issues
 
-- **Undelivered product scope:** FR-01 Google Classroom is not delivered. FR-04 AI estimation, its unreliable flag and re-estimation are not delivered; effort is manual. S-05, S-06, S-11, S-12, S-13, S-17 and S-18 are deferred. S-08 and S-16 are unmerged. The S-19 baseline reserve is unbuilt. FR-03-AC6 therefore has no recurring baseline. FR-02 official Classroom deadline changes and related conflict behavior remain in S-12.
-- **Incomplete checks:** NFR-02/NFR-03 were not measured; NFR-01 used 56 sample assignments on a dev server rather than exactly 50; NFR-04 has one valid unaided participant. The Gate 5 checklist leaves core end-to-end demonstration and critical-failure checks unchecked. Browser checks are absent for the S-03 and S-07 screens (`S-03 / screen`, `S-07 / screen` in Test-Evidence); S-04 suggestion rejection is unverified (`S-04 / FR-06-AC4 suggestion rejection`); S-14's 201-character boundary and some status/progress cases are automated-only (Workflow row 12 and the S-14 title BVA entries in Test-Evidence).
+- **Undelivered product scope:** FR-01 Google Classroom is not delivered. FR-04 AI estimation, its unreliable flag and re-estimation are not delivered; effort is manual. S-05, S-06, S-11, S-12, S-13, S-17 and S-18 are deferred. The S-19 baseline reserve is unbuilt. FR-03-AC6 therefore has no recurring baseline. FR-02 official Classroom deadline changes and related conflict behavior remain in S-12.
+- **Incomplete checks:** NFR-02/NFR-03 were not measured; NFR-01 used 56 sample assignments on a dev server rather than exactly 50; NFR-04 has one valid unaided participant. Ali's Gate 5 check (PR #54, `main` at `a3718c0`) passed every merged slice's main flow through the API, with negative cases, and timed `GET /api/assignments` (max 15.9 ms) and `GET /api/planning` (max 30.6 ms); the browser part covered the assignment detail page only, where it found leftover merge text and a stale-version error (fixed in PR #53; the S-10 part in PR #56; both merged). Browser checks are absent for the S-03 and S-07 screens (`S-03 / screen`, `S-07 / screen` in Test-Evidence); S-04 suggestion rejection is unverified (`S-04 / FR-06-AC4 suggestion rejection`); S-14's 201-character boundary and some status/progress cases are automated-only (Workflow row 12 and the S-14 title BVA entries in Test-Evidence).
 - **Vitest process:** On this machine, `npm --prefix server test` at `f302d59` (29 November 2026) reported 21 files and 182 tests passed but did not exit by itself; it was stopped with Ctrl+C after more than two minutes (interrupt exit code 1). This was also a reason for Revise in S-14 Workflow row 12. Rehan reported the suite ending by itself on his machine (Test-Evidence, `Fresh main (S-09, S-02, S-04 merged) / server suite`). The cause is not established.
 - **E-04 reload safety:** On `main`, sample reload deletes the demo Student's availability rows for the seeded date range without a sample marker (`load-sample-data.ts` deletes rows from `study_availability` for that Student/date range); a non-sample availability entry in that range can therefore be removed. Deleting sample courses can also cascade to dependent rows, and the main version does not check that dependent assignments are sample-owned. Safe-reload commit `6aec217` addresses these cases on other branches and is not merged. A double `seed:sample` re-run on `origin/main` for this report was **not done** because port 55432 had no listener and the connection probe failed.
 - **Acceptance/review gaps:** S-01 Workflow row 8 and S-09 Workflow row 17 still ask Subhan to record a decision. S-02's independent review is pending (Quality-Gates “Record: S-02”). S-14 Workflow row 12 is Revise and its last cell still says the reviewer decision is not recorded; S-15 and S-10 reviewer decisions are not recorded (Workflow rows 16 and 18). E-03 review row 3 still requires wireframe review. S-03, S-07 and S-04 have later peer-review rows 19–22, while earlier rows 10, 11 and 14 contain stale status text.

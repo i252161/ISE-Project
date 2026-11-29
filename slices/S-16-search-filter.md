@@ -2,7 +2,7 @@
 
 **Owner:** Ahmad · **Reviewer:** Ali (DL-56)
 
-**Tier:** Committed (DL-19) · **Status:** built by Ali on `slice/S-16-search` because Ahmad had not started it; review by Ahmad pending · **Plan:** plan.md v03 §7
+**Tier:** Committed (DL-19) · **Status:** merged (PR #55); built by Ali because Ahmad had not started it; Ahmad's review not yet recorded (Workflow log row 30) · **Plan:** plan.md v03 §7
 
 ## What the Student can do
 - Search assignments by title.
