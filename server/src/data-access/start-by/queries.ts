@@ -27,11 +27,18 @@ export interface AvailabilityInputRow {
   hours: number;
 }
 
+export interface AllocationOverrideInputRow {
+  assignmentId: string;
+  date: string;
+  hours: number;
+}
+
 export interface StudentPlanningInputs {
   studentId: string;
   timeZone: string;
   assignments: AssignmentInputRow[];
   availability: AvailabilityInputRow[];
+  overrides: AllocationOverrideInputRow[];
 }
 
 export interface AssignmentEffortSnapshot {
@@ -135,6 +142,15 @@ async function queryPlanningInputs(
     [studentId]
   );
 
+  const overridesRes = await client.query<{ assignment_id: string; study_date: string; hours: string }>(
+    `SELECT o.assignment_id, to_char(o.study_date, 'YYYY-MM-DD') AS study_date, o.hours
+     FROM allocation_overrides o
+     JOIN assignments a ON a.id = o.assignment_id
+     WHERE a.student_id = $1
+     ORDER BY o.study_date, o.assignment_id`,
+    [studentId]
+  );
+
   return {
     studentId: student.id,
     timeZone: student.time_zone,
@@ -156,6 +172,11 @@ async function queryPlanningInputs(
     })),
     availability: availabilityRes.rows.map((row) => ({
       studyDate: row.study_date,
+      hours: Number(row.hours)
+    })),
+    overrides: overridesRes.rows.map((row) => ({
+      assignmentId: row.assignment_id,
+      date: row.study_date,
       hours: Number(row.hours)
     }))
   };

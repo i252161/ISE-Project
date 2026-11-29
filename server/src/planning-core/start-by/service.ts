@@ -82,7 +82,8 @@ export async function computeStudentPlan(
     timeZone: inputs.timeZone,
     today: options?.today,
     assignments: inputs.assignments,
-    availability: inputs.availability
+    availability: inputs.availability,
+    overrides: inputs.overrides
   });
 }
 
