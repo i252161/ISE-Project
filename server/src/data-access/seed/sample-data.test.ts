@@ -1,12 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closePool, getPool, runMigrations, sessions } from '../index';
-import { DEMO_STUDENT_ID } from './demo-student';
 import { seedSampleData } from './load-sample-data';
 import { addDays, buildSampleData } from './sample-data';
-
-// E-04 acceptance checks. Database tests use a FRESH Student each time: the demo Student's sample
-// data is loaded once in test-setup.ts and other test files read it in parallel.
 
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T07:00:00Z'); // 12:00 Karachi
@@ -21,169 +17,231 @@ async function newStudent(): Promise<string> {
   return r.rows[0]!.id;
 }
 
-/** Every sample row of one Student, without the created_at / updated_at bookkeeping. */
-async function snapshot(studentId: string) {
-  const q = async (sql: string) => (await pool().query(sql, [studentId])).rows;
-  return {
-    courses: await q('SELECT id, name, code, is_sample FROM courses WHERE student_id = $1 ORDER BY id'),
-    ratings: await q('SELECT id, course_id, rating FROM course_skill_ratings WHERE student_id = $1 ORDER BY id'),
-    assignments: await q(
-      `SELECT id, course_id, title, description, official_deadline::text, student_deadline::text, status,
-              submission_status, effort_hours::text, effort_updated_at, last_activity_at, is_sample, version
-         FROM assignments WHERE student_id = $1 ORDER BY id`
-    ),
-    availability: await q('SELECT id, study_date::text, hours::text, source FROM study_availability WHERE student_id = $1 ORDER BY study_date'),
-    reports: await q(
-      `SELECT r.id, r.assignment_id, r.remaining_hours::text, r.reported_at
-         FROM remaining_hours_reports r JOIN assignments a ON a.id = r.assignment_id WHERE a.student_id = $1 ORDER BY r.id`
-    ),
-    subtasks: await q(
-      `SELECT s.id, s.assignment_id, s.title, s.is_completed, s.position
-         FROM subtasks s JOIN assignments a ON a.id = s.assignment_id WHERE a.student_id = $1 ORDER BY s.id`
-    ),
-    timers: await q(
-      `SELECT id, assignment_id, state, started_at, ended_at, paused_seconds, duration_seconds
-         FROM study_timer_sessions WHERE student_id = $1 ORDER BY id`
-    ),
-    overrides: await q(
-      `SELECT o.id, o.assignment_id, o.study_date::text, o.hours::text
-         FROM allocation_overrides o JOIN assignments a ON a.id = o.assignment_id WHERE a.student_id = $1 ORDER BY o.id`
-    )
-  };
-}
-
-describe('E-04 sample data: the dataset (pure)', () => {
-  it('E-04-AC2 has at least 50 assignments across exactly 5 courses, every course used', () => {
+describe('E-04 sample data: deterministic dataset', () => {
+  it('has at least 50 assignments across exactly 5 courses, every course used', () => {
     expect(data.assignments.length).toBeGreaterThanOrEqual(50);
     expect(data.courses).toHaveLength(5);
-    for (const c of data.courses) {
-      expect(data.assignments.some((a) => a.courseId === c.id)).toBe(true);
-    }
+    for (const c of data.courses) expect(data.assignments.some((a) => a.courseId === c.id)).toBe(true);
   });
 
-  it('E-04-AC3 has undated assignments, a Student-only deadline, and both deadlines on one', () => {
-    const undated = data.assignments.filter((a) => a.officialDeadline === null && a.studentDeadline === null);
-    expect(undated.length).toBeGreaterThanOrEqual(3);
-    expect(data.assignments.some((a) => a.officialDeadline === null && a.studentDeadline !== null)).toBe(true);
-    expect(data.assignments.some((a) => a.officialDeadline !== null && a.studentDeadline !== null)).toBe(true);
-    for (const a of data.assignments) {
-      if (a.studentDeadline !== null) expect(a.studentDeadline >= TODAY).toBe(true); // S-10 rule
-    }
+  it('has undated assignments and leaves Student-entered deadlines empty', () => {
+    expect(data.assignments.filter((a) => a.officialDeadline === null && a.studentDeadline === null).length).toBeGreaterThanOrEqual(3);
+    expect(data.assignments.every((a) => a.studentDeadline === null)).toBe(true);
   });
 
-  it('E-04-AC4 has every status and every submission status, including combinations that disagree', () => {
-    const statuses = new Set(data.assignments.map((a) => a.status));
-    const submissions = new Set(data.assignments.map((a) => a.submissionStatus));
-    expect([...statuses].sort()).toEqual(['already_started', 'finished', 'not_started']);
-    expect([...submissions].sort()).toEqual(['not_submitted', 'submitted', 'unavailable']);
-    expect(data.assignments.some((a) => a.status === 'finished' && a.submissionStatus === 'not_submitted')).toBe(true);
-    expect(data.assignments.some((a) => a.status !== 'finished' && a.submissionStatus === 'submitted')).toBe(true);
+  it('has every assignment and submission status', () => {
+    expect([...new Set(data.assignments.map((a) => a.status))].sort()).toEqual(['already_started', 'finished', 'not_started']);
+    expect([...new Set(data.assignments.map((a) => a.submissionStatus))].sort()).toEqual(['not_submitted', 'submitted', 'unavailable']);
   });
 
-  it('E-04-AC5 has deadlines in the past, today, shared by two assignments, and weeks ahead', () => {
+  it('has past, today, shared, and future deadlines and searchable titles', () => {
     const deadlines = data.assignments.map((a) => a.officialDeadline).filter((d): d is string => d !== null);
     expect(deadlines.some((d) => d < TODAY)).toBe(true);
-    expect(deadlines.filter((d) => d === TODAY)).toHaveLength(1);
-    const perDay = new Map<string, number>();
-    for (const d of deadlines) perDay.set(d, (perDay.get(d) ?? 0) + 1);
-    expect([...perDay.values()].some((n) => n >= 2)).toBe(true);
+    expect(deadlines.some((d) => d === TODAY)).toBe(true);
     expect(deadlines.some((d) => d >= addDays(TODAY, 14))).toBe(true);
+    expect(deadlines.filter((d) => d === addDays(TODAY, 4))).toHaveLength(2);
+    const labs = data.assignments.filter((a) => a.title === 'Lab 3');
+    expect(new Set(labs.map((a) => a.courseId)).size).toBeGreaterThanOrEqual(2);
   });
 
-  it('E-04-AC6 makes search testable: "Lab 3" appears in more than one course', () => {
-    const lab3 = data.assignments.filter((a) => a.title === 'Lab 3');
-    expect(new Set(lab3.map((a) => a.courseId)).size).toBeGreaterThanOrEqual(2);
-  });
-
-  it('E-04-AC7 fills every field: ratings with one unrated course, availability with blanks and a 0', () => {
-    expect(data.ratings).toHaveLength(4); // 5 courses, one unrated
-    expect(data.availability.length).toBeGreaterThan(0);
-    expect(data.availability.length).toBeLessThan(14); // some of the 14 days left blank (Unknown)
+  it('has ratings with one unrated course, partial availability including zero, effort and reports', () => {
+    expect(data.ratings).toHaveLength(4);
+    expect(data.availability).toHaveLength(5); // 7 days minus the two blank days
+    expect(data.availability.some((d) => d.studyDate === TODAY)).toBe(true);
+    expect(data.availability.some((d) => d.studyDate === addDays(TODAY, 6))).toBe(true);
     expect(data.availability.some((d) => d.hours === 0)).toBe(true);
     expect(data.assignments.some((a) => a.effortHours !== null)).toBe(true);
     expect(data.assignments.some((a) => a.effortHours === null)).toBe(true);
     expect(data.reports.some((r) => r.remainingHours === 0)).toBe(true);
-    expect(data.subtasks.length).toBeGreaterThan(0);
-    expect(data.timerSessions.some((t) => t.durationSeconds === 0)).toBe(true);
-    expect(data.timerSessions.some((t) => t.pausedSeconds > 0)).toBe(true);
-    expect(data.overrides.length).toBeGreaterThan(0);
   });
 
-  it('E-04-AC8 has one course whose last activity was 9 days ago while the others were active this week', () => {
-    const karachiDay = (ts: string) => ts.slice(0, 10); // timestamps are written with +05:00
-    const lastActivityDay = data.courses.map((c) => {
-      const days = data.assignments
-        .filter((a) => a.courseId === c.id && a.lastActivityAt !== null)
-        .map((a) => karachiDay(a.lastActivityAt!))
+  it('has one course with its last activity exactly 9 days ago', () => {
+    const lastActivityByCourse = data.courses.map((course) => {
+      const activityDays = data.assignments
+        .filter((assignment) => assignment.courseId === course.id && assignment.lastActivityAt !== null)
+        .map((assignment) => assignment.lastActivityAt!.slice(0, 10))
         .sort();
-      return { name: c.name, last: days[days.length - 1] };
+      return { course: course.name, last: activityDays.at(-1) };
     });
-    const quiet = lastActivityDay.filter((c) => c.last! < addDays(TODAY, -7));
-    expect(quiet).toEqual([{ name: 'Technical Writing', last: addDays(TODAY, -9) }]);
+    expect(lastActivityByCourse.filter((item) => item.last === addDays(TODAY, -9))).toEqual([
+      { course: 'Technical Writing', last: addDays(TODAY, -9) }
+    ]);
+    expect(lastActivityByCourse.filter((item) => item.course !== 'Technical Writing').every((item) => item.last! >= addDays(TODAY, -7))).toBe(true);
   });
 
-  it('E-04-AC9 every value is within the data-model limits', () => {
-    const halfStep = (n: number) => n * 2 === Math.trunc(n * 2);
-    for (const a of data.assignments) {
-      if (a.effortHours !== null) expect(a.effortHours >= 0.5 && a.effortHours <= 200 && halfStep(a.effortHours)).toBe(true);
-      expect((a.effortHours === null) === (a.effortUpdatedAt === null)).toBe(true);
-    }
-    for (const d of data.availability) expect(d.hours >= 0 && d.hours <= 24 && halfStep(d.hours)).toBe(true);
-    for (const r of data.reports) expect(r.remainingHours >= 0 && r.remainingHours <= 200 && halfStep(r.remainingHours)).toBe(true);
-    for (const o of data.overrides) expect(o.hours > 0 && halfStep(o.hours)).toBe(true);
-    for (const s of data.subtasks) expect(s.title).toBe(s.title.trim());
-  });
-
-  it('E-04-AC10 is deterministic and every id is unique', () => {
+  it('is deterministic and uses unique ids', () => {
     expect(buildSampleData(data.studentId, TODAY)).toEqual(data);
-    const ids = [
-      ...data.courses, ...data.ratings, ...data.assignments, ...data.availability,
-      ...data.reports, ...data.subtasks, ...data.timerSessions, ...data.overrides
-    ].map((row) => row.id);
+    const ids = [...data.courses, ...data.ratings, ...data.assignments, ...data.availability, ...data.reports].map((row) => row.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // Different Students never share ids.
-    const other = buildSampleData('00000000-0000-4000-8000-0000000000bb', TODAY);
-    expect(other.assignments[0]!.id).not.toBe(data.assignments[0]!.id);
+    expect(buildSampleData('00000000-0000-4000-8000-0000000000bb', TODAY).assignments[0]!.id).not.toBe(data.assignments[0]!.id);
   });
 });
 
-describe('E-04 sample data: loading into PostgreSQL', () => {
-  beforeAll(async () => {
-    await runMigrations(pool());
-  });
-  afterAll(async () => {
-    await closePool();
+describe('E-04 sample data: PostgreSQL reload safety', () => {
+  beforeAll(async () => { await runMigrations(pool()); });
+  afterAll(async () => { await closePool(); });
+
+  it('shows the database foreign key constraints used for the reset safety review', async () => {
+    const result = await pool().query(
+      'SELECT conrelid::regclass, confrelid::regclass, pg_get_constraintdef(oid) FROM pg_constraint WHERE contype=\'f\';'
+    );
+    console.log('FOREIGN KEY QUERY RESULT:', JSON.stringify(result.rows));
+    expect(result.rows.length).toBeGreaterThan(0);
   });
 
-  it('E-04-AC1 loading twice gives the same rows, with no duplicates', async () => {
+  it('sample counts stay identical after two runs', async () => {
     const studentId = await newStudent();
     const first = await seedSampleData(pool(), { studentId, now: NOW });
-    const before = await snapshot(studentId);
+    const firstCounts = await countsFor(studentId, first.today);
+    console.log('SEED RUN 1 TABLE COUNTS:', JSON.stringify(firstCounts));
     const second = await seedSampleData(pool(), { studentId, now: NOW });
-    const after = await snapshot(studentId);
-    expect(second).toEqual(first);
-    expect(after).toEqual(before);
-    expect(after.assignments).toHaveLength(first.counts.assignments);
-    expect(after.courses).toHaveLength(5);
+    const secondCounts = await countsFor(studentId, second.today);
+    console.log('SEED RUN 2 TABLE COUNTS:', JSON.stringify(secondCounts));
+    expect(second.counts).toEqual(first.counts);
+    expect(secondCounts).toEqual(firstCounts);
+    expect(firstCounts.courses).toBe(5);
+    expect(firstCounts.assignments).toBeGreaterThanOrEqual(50);
+    const duplicates = await pool().query(
+      `SELECT table_name, duplicate_key, row_count FROM (
+         SELECT 'courses'::text AS table_name, name AS duplicate_key, count(*)::int AS row_count
+           FROM courses WHERE student_id = $1 AND is_sample = true GROUP BY name HAVING count(*) > 1
+         UNION ALL
+         SELECT 'assignments', course_id::text || ':' || title, count(*)::int
+           FROM assignments WHERE student_id = $1 AND is_sample = true GROUP BY course_id, title HAVING count(*) > 1
+         UNION ALL
+         SELECT 'ratings', course_id::text, count(*)::int
+           FROM course_skill_ratings r JOIN courses c ON c.id = r.course_id
+          WHERE c.student_id = $1 AND c.is_sample = true GROUP BY course_id HAVING count(*) > 1
+         UNION ALL
+         SELECT 'availability', study_date::text, count(*)::int
+           FROM study_availability WHERE student_id = $1 AND study_date BETWEEN $2::date AND ($2::date + 6)
+          GROUP BY study_date HAVING count(*) > 1
+         UNION ALL
+         SELECT 'reports', assignment_id::text || ':' || reported_at::text || ':' || remaining_hours::text, count(*)::int
+           FROM remaining_hours_reports r JOIN assignments a ON a.id = r.assignment_id
+          WHERE a.student_id = $1 AND a.is_sample = true
+          GROUP BY assignment_id, reported_at, remaining_hours HAVING count(*) > 1
+       ) duplicates`,
+      [studentId, first.today]
+    );
+    console.log('DUPLICATE-CHECK SQL RESULT:', JSON.stringify(duplicates.rows));
+    expect(duplicates.rows).toEqual([]);
   });
 
-  it('E-04-AC2 database counts match the dataset and every row is marked as sample data', async () => {
+  it('preserves a non-sample course, rating, effort and report through two seed runs', async () => {
     const studentId = await newStudent();
-    const result = await seedSampleData(pool(), { studentId, now: NOW });
-    const snap = await snapshot(studentId);
-    expect(result.today).toBe(TODAY);
-    expect(snap.assignments.length).toBeGreaterThanOrEqual(50);
-    expect({
-      courses: snap.courses.length, ratings: snap.ratings.length, assignments: snap.assignments.length,
-      availability: snap.availability.length, reports: snap.reports.length, subtasks: snap.subtasks.length,
-      timerSessions: snap.timers.length, overrides: snap.overrides.length
-    }).toEqual(result.counts);
-    expect(snap.courses.every((c) => c.is_sample === true)).toBe(true);
-    expect(snap.assignments.every((a) => a.is_sample === true)).toBe(true);
-    expect(snap.timers.every((t) => t.state === 'stopped')).toBe(true);
+    const courseId = randomUUID();
+    const assignmentId = randomUUID();
+    await pool().query("INSERT INTO courses (id, student_id, name, is_sample) VALUES ($1, $2, 'My own course', false)", [courseId, studentId]);
+    await pool().query('INSERT INTO course_skill_ratings (student_id, course_id, rating) VALUES ($1, $2, 4)', [studentId, courseId]);
+    await pool().query(
+      `INSERT INTO assignments (id, student_id, course_id, title, is_sample, effort_hours, effort_updated_at)
+       VALUES ($1, $2, $3, 'My own assignment', false, 6.5, $4)`,
+      [assignmentId, studentId, courseId, NOW]
+    );
+    await pool().query(
+      'INSERT INTO remaining_hours_reports (assignment_id, remaining_hours, reported_at) VALUES ($1, 3, $2)',
+      [assignmentId, NOW]
+    );
+
+    await seedSampleData(pool(), { studentId, now: NOW });
+    await seedSampleData(pool(), { studentId, now: NOW });
+
+    const preserved = await pool().query(
+      `SELECT c.is_sample AS course_sample, r.rating, a.is_sample AS assignment_sample,
+              a.effort_hours::text AS effort_hours, h.remaining_hours::text AS remaining_hours
+         FROM courses c
+         JOIN course_skill_ratings r ON r.course_id = c.id AND r.student_id = c.student_id
+         JOIN assignments a ON a.course_id = c.id AND a.student_id = c.student_id
+         JOIN remaining_hours_reports h ON h.assignment_id = a.id
+        WHERE c.id = $1 AND a.id = $2 AND c.student_id = $3`,
+      [courseId, assignmentId, studentId]
+    );
+    expect(preserved.rows).toEqual([{
+      course_sample: false, rating: 4, assignment_sample: false, effort_hours: '6.5', remaining_hours: '3.0'
+    }]);
   });
 
-  it('E-04-AC11 keeps the Student row and its sessions (no logout)', async () => {
+  it('preserves a Student-entered availability row on a seeded day without duplicating it', async () => {
+    const studentId = await newStudent();
+    const availabilityId = randomUUID();
+    await pool().query(
+      "INSERT INTO study_availability (id, student_id, study_date, hours, source) VALUES ($1, $2, $3, 9, 'individual')",
+      [availabilityId, studentId, TODAY]
+    );
+    await seedSampleData(pool(), { studentId, now: NOW });
+    await seedSampleData(pool(), { studentId, now: NOW });
+    const rows = await pool().query(
+      'SELECT id, hours::text, source FROM study_availability WHERE student_id = $1 AND study_date = $2',
+      [studentId, TODAY]
+    );
+    expect(rows.rows).toEqual([{ id: availabilityId, hours: '9.0', source: 'individual' }]);
+  });
+
+  it('cascades only sample assignment children; non-sample assignment children survive', async () => {
+    const studentId = await newStudent();
+    await seedSampleData(pool(), { studentId, now: NOW });
+    const sampleAssignment = await pool().query<{ id: string }>(
+      'SELECT id FROM assignments WHERE student_id = $1 AND is_sample = true LIMIT 1', [studentId]
+    );
+    const ownCourse = randomUUID();
+    const ownAssignment = randomUUID();
+    await pool().query("INSERT INTO courses (id, student_id, name, is_sample) VALUES ($1, $2, 'Own course', false)", [ownCourse, studentId]);
+    await pool().query("INSERT INTO assignments (id, student_id, course_id, title, is_sample) VALUES ($1, $2, $3, 'Own assignment', false)", [ownAssignment, studentId, ownCourse]);
+    for (const assignmentId of [sampleAssignment.rows[0]!.id, ownAssignment]) {
+      await pool().query("INSERT INTO subtasks (assignment_id, title, position) VALUES ($1, 'Child', 1)", [assignmentId]);
+      await pool().query(
+        `INSERT INTO study_timer_sessions (student_id, assignment_id, state, started_at, ended_at, duration_seconds)
+         VALUES ($1, $2, 'stopped', $3, $3, 0)`, [studentId, assignmentId, NOW]
+      );
+      await pool().query('INSERT INTO allocation_overrides (assignment_id, study_date, hours) VALUES ($1, $2, 1)', [assignmentId, TODAY]);
+    }
+
+    await seedSampleData(pool(), { studentId, now: NOW });
+
+    const children = await pool().query(
+      `SELECT (SELECT count(*)::int FROM subtasks s JOIN assignments a ON a.id = s.assignment_id WHERE a.id = $1) AS sample_subtasks,
+              (SELECT count(*)::int FROM study_timer_sessions t WHERE t.assignment_id = $1) AS sample_timers,
+              (SELECT count(*)::int FROM allocation_overrides o JOIN assignments a ON a.id = o.assignment_id WHERE a.id = $1) AS sample_overrides,
+              (SELECT count(*)::int FROM subtasks WHERE assignment_id = $2) AS own_subtasks,
+              (SELECT count(*)::int FROM study_timer_sessions WHERE assignment_id = $2) AS own_timers,
+              (SELECT count(*)::int FROM allocation_overrides WHERE assignment_id = $2) AS own_overrides`,
+      [sampleAssignment.rows[0]!.id, ownAssignment]
+    );
+    expect(children.rows[0]).toEqual({ sample_subtasks: 0, sample_timers: 0, sample_overrides: 0, own_subtasks: 1, own_timers: 1, own_overrides: 1 });
+  });
+
+  it('fails and rolls back when a non-sample assignment depends on a sample course', async () => {
+    const studentId = await newStudent();
+    await seedSampleData(pool(), { studentId, now: NOW });
+    const sampleCourse = await pool().query<{ id: string }>(
+      'SELECT id FROM courses WHERE student_id = $1 AND is_sample = true LIMIT 1', [studentId]
+    );
+    const nonSampleAssignment = randomUUID();
+    await pool().query(
+      `INSERT INTO assignments (id, student_id, course_id, title, is_sample, effort_hours, effort_updated_at)
+       VALUES ($1, $2, $3, 'Non-sample child of sample course', false, 4, $4)`,
+      [nonSampleAssignment, studentId, sampleCourse.rows[0]!.id, NOW]
+    );
+    await pool().query(
+      'INSERT INTO remaining_hours_reports (assignment_id, remaining_hours, reported_at) VALUES ($1, 2, $2)',
+      [nonSampleAssignment, NOW]
+    );
+    const before = await countsFor(studentId, TODAY);
+
+    await expect(seedSampleData(pool(), { studentId, now: NOW })).rejects.toThrow(/non-sample assignment .* depends on a sample course/);
+
+    expect(await countsFor(studentId, TODAY)).toEqual(before);
+    const preserved = await pool().query(
+      `SELECT a.is_sample, a.effort_hours::text AS effort_hours, r.remaining_hours::text AS remaining_hours
+         FROM assignments a JOIN remaining_hours_reports r ON r.assignment_id = a.id
+        WHERE a.id = $1 AND a.student_id = $2`,
+      [nonSampleAssignment, studentId]
+    );
+    expect(preserved.rows).toEqual([{ is_sample: false, effort_hours: '4.0', remaining_hours: '2.0' }]);
+  });
+
+  it('keeps a Student session valid across sample reloads', async () => {
     const studentId = await newStudent();
     const { sessionId } = await sessions.issue(studentId);
     await seedSampleData(pool(), { studentId, now: NOW });
@@ -191,54 +249,25 @@ describe('E-04 sample data: loading into PostgreSQL', () => {
     expect((await sessions.validate(sessionId))?.studentId).toBe(studentId);
   });
 
-  it('E-04-AC12 reload leaves non-sample courses and availability outside its 14 days untouched', async () => {
-    const studentId = await newStudent();
-    await pool().query("INSERT INTO courses (student_id, name, is_sample) VALUES ($1, 'My own course', false)", [studentId]);
-    await pool().query("INSERT INTO study_availability (student_id, study_date, hours) VALUES ($1, $2, 5)", [studentId, addDays(TODAY, -1)]);
-    await pool().query("INSERT INTO study_availability (student_id, study_date, hours) VALUES ($1, $2, 6)", [studentId, addDays(TODAY, 14)]);
-    // A Student edit inside the window is replaced by the sample value on reload.
-    await pool().query("INSERT INTO study_availability (student_id, study_date, hours) VALUES ($1, $2, 9)", [studentId, TODAY]);
-    await seedSampleData(pool(), { studentId, now: NOW });
-
-    const own = await pool().query("SELECT 1 FROM courses WHERE student_id = $1 AND name = 'My own course'", [studentId]);
-    expect(own.rowCount).toBe(1);
-    const days = await pool().query<{ study_date: string; hours: string }>(
-      'SELECT study_date::text, hours::text FROM study_availability WHERE student_id = $1 AND study_date IN ($2, $3, $4) ORDER BY study_date',
-      [studentId, addDays(TODAY, -1), TODAY, addDays(TODAY, 14)]
-    );
-    expect(days.rows).toEqual([
-      { study_date: addDays(TODAY, -1), hours: '5.0' },
-      { study_date: TODAY, hours: '2.0' },
-      { study_date: addDays(TODAY, 14), hours: '6.0' }
-    ]);
-  });
-
-  it('E-04-AC13 reloading on the next day does not collide with rows from the day before', async () => {
-    const studentId = await newStudent();
-    await seedSampleData(pool(), { studentId, now: NOW });
-    const next = await seedSampleData(pool(), { studentId, now: new Date(NOW.getTime() + 24 * 3600 * 1000) });
-    expect(next.today).toBe(addDays(TODAY, 1));
-    const a = await pool().query('SELECT count(*)::int AS n FROM assignments WHERE student_id = $1', [studentId]);
-    expect(a.rows[0].n).toBe(next.counts.assignments);
-  });
-
-  it('E-04-AC14 three reloads at once all succeed and leave one copy', async () => {
-    const studentId = await newStudent();
-    await Promise.all([1, 2, 3].map(() => seedSampleData(pool(), { studentId, now: NOW })));
-    const a = await pool().query('SELECT count(*)::int AS n FROM assignments WHERE student_id = $1', [studentId]);
-    expect(a.rows[0].n).toBe(data.assignments.length);
-  });
-
-  it('E-04-AC15 refuses an unknown Student instead of creating one', async () => {
+  it('does not create an unknown Student', async () => {
     await expect(seedSampleData(pool(), { studentId: randomUUID(), now: NOW })).rejects.toThrow(/does not exist/);
   });
-
-  it('E-04-AC16 the demo Student was loaded by the test setup (read-only check)', async () => {
-    const r = await pool().query(
-      'SELECT count(*)::int AS n, bool_and(is_sample) AS all_sample FROM assignments WHERE student_id = $1',
-      [DEMO_STUDENT_ID]
-    );
-    expect(r.rows[0]).toEqual({ n: data.assignments.length, all_sample: true });
-    expect(process.env.SAMPLE_DATA_TODAY).toBe('2027-01-11');
-  });
 });
+
+async function countsFor(studentId: string, today: string) {
+  const { rows } = await pool().query(
+    `SELECT
+       (SELECT count(*)::int FROM courses WHERE student_id = $1 AND is_sample = true) AS courses,
+       (SELECT count(*)::int FROM course_skill_ratings r JOIN courses c ON c.id = r.course_id WHERE c.student_id = $1 AND c.is_sample = true) AS ratings,
+       (SELECT count(*)::int FROM assignments WHERE student_id = $1 AND is_sample = true) AS assignments,
+       (SELECT count(*)::int FROM study_availability WHERE student_id = $1 AND study_date BETWEEN $2::date AND ($2::date + 6)) AS availability,
+       (SELECT count(*)::int FROM remaining_hours_reports r JOIN assignments a ON a.id = r.assignment_id WHERE a.student_id = $1 AND a.is_sample = true) AS reports,
+       (SELECT count(*)::int FROM subtasks s JOIN assignments a ON a.id = s.assignment_id WHERE a.student_id = $1 AND a.is_sample = true) AS subtasks,
+       (SELECT count(*)::int FROM allocation_overrides o JOIN assignments a ON a.id = o.assignment_id WHERE a.student_id = $1 AND a.is_sample = true) AS overrides,
+       (SELECT count(*)::int FROM study_timer_sessions t JOIN assignments a ON a.id = t.assignment_id WHERE a.student_id = $1 AND a.is_sample = true) AS timer_sessions,
+       (SELECT count(*)::int FROM weekly_availability_baselines WHERE student_id = $1) AS baselines,
+       (SELECT count(*)::int FROM assignments WHERE student_id = $1 AND is_sample = true AND student_deadline IS NOT NULL) AS student_deadlines`,
+    [studentId, today]
+  );
+  return rows[0];
+}

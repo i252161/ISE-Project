@@ -12,51 +12,61 @@ export interface SeedSampleOptions {
 export interface SeedSampleResult {
   studentId: string;
   today: string;
-  counts: Record<
-    'courses' | 'ratings' | 'assignments' | 'availability' | 'reports' | 'subtasks' | 'timerSessions' | 'overrides',
-    number
-  >;
+  counts: Record<'courses' | 'ratings' | 'assignments' | 'availability' | 'reports', number>;
 }
 
 // Same idea as the migration lock: two reloads of one Student never interleave.
 const SEED_LOCK_KEY = 2026112802;
 
-/**
- * Reloads the sample rows of one Student in a single transaction (E-04, DL-28, DL-47).
- *
- * - Never deletes or re-creates the Student row: sessions reference it with ON DELETE CASCADE,
- *   so deleting it would log everyone out.
- * - Deletes only that Student's `is_sample` courses. The foreign keys cascade to their
- *   assignments, ratings, reports, overrides, subtasks and timer sessions.
- * - Availability has no sample marker, so only the dates sample data covers are reloaded
- *   (today to today + 13). Earlier and later entries are left alone.
- * - Safe to run again: ids are stable, so a second run on the same day gives identical rows.
- */
+/** Reloads sample courses and assignments while preserving every non-sample owner row. */
 export async function seedSampleData(pool: Pool, options: SeedSampleOptions = {}): Promise<SeedSampleResult> {
   const studentId = options.studentId ?? DEMO_STUDENT_ID;
   const today = todayInKarachi(options.now ?? new Date());
-  if (studentId === DEMO_STUDENT_ID) {
-    await seedDemoStudent(pool);
-  }
   const data = buildSampleData(studentId, today);
 
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [SEED_LOCK_KEY, studentId]);
+    if (studentId === DEMO_STUDENT_ID) {
+      await seedDemoStudent(client);
+    }
 
     const student = await client.query('SELECT 1 FROM students WHERE id = $1', [studentId]);
     if (student.rowCount !== 1) {
       throw new Error(`Student ${studentId} does not exist; sample data is loaded only for an existing Student.`);
     }
 
-    await client.query('DELETE FROM courses WHERE student_id = $1 AND is_sample', [studentId]);
+    // Child rows are removed first, and only when their owning parent is sample data for this Student.
     await client.query(
-      'DELETE FROM study_availability WHERE student_id = $1 AND study_date BETWEEN $2::date AND $3::date',
-      [studentId, data.today, data.availabilityTo]
+      `DELETE FROM remaining_hours_reports r
+        USING assignments a
+        WHERE r.assignment_id = a.id AND a.student_id = $1 AND a.is_sample = true`,
+      [studentId]
     );
-    await insertAll(client, data);
+    await client.query(
+      `DELETE FROM course_skill_ratings r
+        USING courses c
+        WHERE r.course_id = c.id AND r.student_id = $1 AND c.student_id = $1 AND c.is_sample = true`,
+      [studentId]
+    );
+    const unsafeAssignment = await client.query<{ id: string }>(
+      `SELECT a.id
+         FROM assignments a
+         JOIN courses c ON c.id = a.course_id
+        WHERE a.student_id = $1 AND a.is_sample = false
+          AND c.student_id = $1 AND c.is_sample = true
+        LIMIT 1`,
+      [studentId]
+    );
+    if (unsafeAssignment.rowCount !== 0) {
+      throw new Error(`Cannot reload sample data: non-sample assignment ${unsafeAssignment.rows[0]!.id} depends on a sample course.`);
+    }
+    await client.query('DELETE FROM courses WHERE student_id = $1 AND is_sample = true', [studentId]);
 
+    // E-03 has no E-04 migration reservation and availability has no sample marker. Preserve
+    // existing student rows: on later-day reseeds, new days are added and old days are kept.
+    await insertAll(client, data);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');
@@ -73,10 +83,7 @@ export async function seedSampleData(pool: Pool, options: SeedSampleOptions = {}
       ratings: data.ratings.length,
       assignments: data.assignments.length,
       availability: data.availability.length,
-      reports: data.reports.length,
-      subtasks: data.subtasks.length,
-      timerSessions: data.timerSessions.length,
-      overrides: data.overrides.length
+      reports: data.reports.length
     }
   };
 }
@@ -117,7 +124,8 @@ async function insertAll(client: PoolClient, data: SampleDataset): Promise<void>
   await client.query(
     `INSERT INTO study_availability (id, student_id, study_date, hours, source)
      SELECT x.id, $2, x."studyDate", x.hours, 'individual'
-       FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "studyDate" date, hours numeric)`,
+       FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "studyDate" date, hours numeric)
+     ON CONFLICT (student_id, study_date) DO NOTHING`,
     [JSON.stringify(data.availability), sid]
   );
 
@@ -126,31 +134,5 @@ async function insertAll(client: PoolClient, data: SampleDataset): Promise<void>
      SELECT x.id, x."assignmentId", x."remainingHours", x."reportedAt", x."reportedAt"
        FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "assignmentId" uuid, "remainingHours" numeric, "reportedAt" timestamptz)`,
     [JSON.stringify(data.reports)]
-  );
-
-  await client.query(
-    `INSERT INTO subtasks (id, assignment_id, title, is_completed, position)
-     SELECT x.id, x."assignmentId", x.title, x."isCompleted", x.position
-       FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "assignmentId" uuid, title text, "isCompleted" boolean, position integer)`,
-    [JSON.stringify(data.subtasks)]
-  );
-
-  await client.query(
-    `INSERT INTO study_timer_sessions (
-       id, student_id, assignment_id, state, started_at, paused_seconds, ended_at, duration_seconds
-     )
-     SELECT x.id, $2, x."assignmentId", 'stopped', x."startedAt", x."pausedSeconds", x."endedAt", x."durationSeconds"
-       FROM jsonb_to_recordset($1::jsonb) AS x(
-         id uuid, "assignmentId" uuid, "startedAt" timestamptz, "pausedSeconds" integer,
-         "endedAt" timestamptz, "durationSeconds" integer
-       )`,
-    [JSON.stringify(data.timerSessions), sid]
-  );
-
-  await client.query(
-    `INSERT INTO allocation_overrides (id, assignment_id, study_date, hours)
-     SELECT x.id, x."assignmentId", x."studyDate", x.hours
-       FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "assignmentId" uuid, "studyDate" date, hours numeric)`,
-    [JSON.stringify(data.overrides)]
   );
 }
