@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { formatDay } from '../assignments/api';
 import { ManualDeadlineError, saveStudentDeadline, type ManualDeadlineResponse } from './api';
 
@@ -17,6 +17,12 @@ export function ManualDeadlineSlot({ assignmentId, officialDeadline, studentDead
   const [planning, setPlanning] = useState<ManualDeadlineResponse['planning'] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Another slot (for example S-08 status or S-03 effort) can save the assignment and raise its
+  // version. Follow the page's latest version so the next save is not refused as stale.
+  useEffect(() => {
+    setCurrentVersion(version);
+  }, [version]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
