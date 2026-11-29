@@ -22,7 +22,7 @@ The product is demonstrated with labelled sample data, not live Google Classroom
 | S-05 | Deferred (DL-19) | Planned AI effort estimate and unreliable flag: FR-04 partial, FR-14 partial, BR-15. Not delivered. |
 | S-06 | Deferred (DL-19) | Planned re-estimation after rating changes: FR-04/FR-14 partial. Not delivered. |
 | S-07 | Merged (PR #14) | FR-07-AC1–AC4/AC6, FR-03-AC5 and BR-03. |
-| S-08 | Merged (PR #50) | FR-07-AC5, FR-09-AC3/AC4/AC6, FR-10-AC2/AC3/AC5 (display), BR-08, DL-34. Reviewed by Ali (Accept, Workflow row 25). Reminders (FR-09-AC1) and Classroom submission detection stay deferred. |
+| S-08 | Merged (PR #50) | FR-07-AC5, FR-09-AC3/AC4/AC6, FR-10-AC2/AC3/AC5 (display), BR-08, DL-34. Reviewed by Ali (Accept, Workflow row 28). Reminders (FR-09-AC1) and Classroom submission detection stay deferred. |
 | S-09 | Merged (PR #33) | FR-08-AC1–AC6, BR-03 and BR-10. Confirmed Not Started behavior is fixture-only because S-08 is absent; see Workflow row 17. |
 | S-10 | Merged (PR #32) | FR-02-AC1/AC2/AC5 and BR-02 for Student-entered deadlines on undated sample assignments. Classroom deadline changes remain deferred to S-12. |
 | S-11 | Deferred (DL-19) | Google sign-in and Classroom import: FR-01-AC1; related FR-10/FR-14 parts. Not delivered. |
@@ -30,7 +30,7 @@ The product is demonstrated with labelled sample data, not live Google Classroom
 | S-13 | Deferred (DL-19) | Classroom revocation/reconnection: FR-13 and FR-01-AC5. Not delivered. |
 | S-14 | Merged (PR #19) | FR-15-AC1–AC9 and BR-20. Workflow row 12 records Revise; some browser checks are still missing. |
 | S-15 | Merged (PR #31; fix PR #34) | FR-16-AC1–AC9 and BR-21. Timer state is server-side; sessions are separate from effort and activity. |
-| S-16 | Merged (PR #55) | FR-17-AC1–AC9: title search, course, submission-status and deadline-range filters, deadline sort, clear all. Built by Ali because Ahmad had not started it; merged before the reviewer (Ahmad) recorded a decision (Workflow row 27). |
+| S-16 | Merged (PR #55) | FR-17-AC1–AC9: title search, course, submission-status and deadline-range filters, deadline sort, clear all. Built by Ali because Ahmad had not started it; merged before the reviewer (Ahmad) recorded a decision (Workflow row 30). |
 | S-17 | Deferred (DL-19) | Device reminders and acknowledgment: FR-11, parts of FR-09/FR-10 and NFR-03. Not delivered. |
 | S-18 | Deferred (DL-19) | Google Calendar: FR-12 and part of NFR-02. Not delivered. |
 | S-19 | Not merged (reserve) | Weekly availability baseline: FR-03-AC6 and BR-17. It is the reserve slice, not one of the 11 committed slices. |

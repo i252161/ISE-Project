@@ -350,14 +350,14 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 1 | Requirement IDs linked | ☑ | `slices/S-08-status.md` | FR-09 (AC2, AC3, AC4, AC6), FR-10 (AC2, AC3, AC5 display), FR-07-AC5, BR-08, BR-09, DL-34 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-08-status.md` | |
 | 1 | Blocking open decisions resolved | ☑ | decision-log.md DL-34 | api-contract §8 says every status change is activity; DL-34 (followed) excludes Not Started |
-| 2 | Core behaviour checked by a team member | ☑ | Workflow log row 25; Test-Evidence S-08 rows | Reviewed by Ali (Accept) |
+| 2 | Core behaviour checked by a team member | ☑ | Workflow log row 28; Test-Evidence S-08 rows | Reviewed by Ali (Accept) |
 | 2 | Important negative cases checked | ☑ | Test-Evidence S-08 rows | Stale version 409, other Student 404, no session 401, invalid bodies 400 |
 | 2 | Relevant EP/BVA cases checked | ☑ | `status/routes.test.ts` | Each status value; version 0, 1.5, "1" rejected |
-| 3 | Boundary check passes | ☑ | Workflow log row 25 | No violations (88 modules, 236 dependencies) |
+| 3 | Boundary check passes | ☑ | Workflow log row 28 | No violations (88 modules, 236 dependencies) |
 | 3 | Only agreed backend modules/interfaces used | ☑ | PR #50 diff | `status/` folders and marked lines; an appended S-08 block in `data-access/index.ts` (no slot existed) |
 | 3 | No prohibited technology | ☑ | PR #50 diff | No package, lockfile, migration or dependency-cruiser change |
 | 3 | Only Data Access touches PostgreSQL | ☑ | `data-access/status/queries.ts` | Student-scoped; the route imports Planning Core only |
-| 3 | Design changes recorded | ☑ | Workflow log row 25 | The DL-34 / api-contract §8 difference is noted |
+| 3 | Design changes recorded | ☑ | Workflow log row 28 | The DL-34 / api-contract §8 difference is noted |
 | 4 | Previously accepted slices re-checked | ☑ | Test-Evidence "S-08 / review run" | 196 of 196 passed |
 | 4 | Merged and runs from a clean start | ☑ | PR #50; Test-Evidence "Fresh main (S-08, S-16, detail-page fix merged)" | Run by Ali on `c3bd8be`: 210 passed, boundaries clean, both builds |
 
@@ -371,13 +371,13 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 1 | Requirement IDs linked | ☑ | `slices/S-16-search-filter.md` | FR-17-AC1 to AC9, DL-41, TA-03 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-16-search-filter.md`; PRD FR-17-E1 to E8 | |
 | 1 | Blocking open decisions resolved | ☑ | PRD OQ-39 (resolved); DL-41 | OQ-41 (does NFR-01 apply here) is still open in the PRD |
-| 2 | Core behaviour checked by a team member | ☐ | Workflow log row 27 | Checked by the author (Ali) in the browser; reviewer Ahmad has not recorded a decision (PR #55 was merged by Subhan first) |
+| 2 | Core behaviour checked by a team member | ☐ | Workflow log row 30 | Checked by the author (Ali) in the browser; reviewer Ahmad has not recorded a decision (PR #55 was merged by Subhan first) |
 | 2 | Important negative cases checked | ☑ | Test-Evidence "S-16 / FR-17-E5 and invalid input" | Reversed range, malformed and repeated filters, other Student, no session |
 | 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence S-16 EP and BVA rows | Range ends included, the next day excluded |
-| 3 | Boundary check passes | ☑ | Workflow log row 27 | No violations (91 modules, 248 dependencies) |
+| 3 | Boundary check passes | ☑ | Workflow log row 30 | No violations (91 modules, 248 dependencies) |
 | 3 | Only agreed backend modules/interfaces used | ☑ | PR #55 diff | `search/` folders, the `[S-16]` lines, and the E-05 list route (its comment said S-16 adds the filters there) |
 | 3 | No prohibited technology | ☑ | PR #55 diff | No package, lockfile, migration or dependency-cruiser change |
 | 3 | Only Data Access touches PostgreSQL | ☑ | PR #55 diff | No new query; reuses E-05's Student-scoped list |
-| 3 | Design changes recorded | ☑ | Workflow log row 27 | Built by Ali instead of Ahmad (reassignment, as with S-02) |
+| 3 | Design changes recorded | ☑ | Workflow log row 30 | Built by Ali instead of Ahmad (reassignment, as with S-02) |
 | 4 | Previously accepted slices re-checked | ☑ | Test-Evidence "Fresh main (S-08, S-16, detail-page fix merged)" | 210 of 210 passed |
 | 4 | Merged and runs from a clean start | ☑ | PR #55 (merged, `c3bd8be`) | Run by Ali on `c3bd8be` after a clean `npm ci` |
