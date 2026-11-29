@@ -11,15 +11,18 @@ import { createHash } from 'node:crypto';
  * Nothing here talks to the database. The loader is load-sample-data.ts.
  *
  * What each slice can rely on (keep this list true when editing the specs below):
- *  - S-01  availability for today through today + 6: two blank (Unknown) days, one explicit 0.
+ *  - S-01  availability for today + 13 days: some blank (Unknown), one explicit 0.
  *  - S-02  5 courses; Programming Fundamentals is unrated.
  *  - S-03  deadlines in the past, today, the same day for several assignments, and up to 3 weeks
  *          ahead; effort entered, blank, and older/newer than the latest remaining-hours report.
+ *  - S-04  allocation overrides, including one on an explicit-0 day (over-allocated).
  *  - S-07  remaining-hours history, including a report of 0.
  *  - S-08  every status and submission status, including status and submission that disagree.
  *  - S-09  Technical Writing has had no activity for 9 days, has work starting within 3 days,
  *          and the other courses had activity in the last 7 days (DL-34 worked example).
- *  - S-10  undated assignments; Student-entered deadlines stay empty until a Student sets one.
+ *  - S-10  undated assignments, one with only a Student deadline, one with both deadlines.
+ *  - S-14  subtasks, some completed.
+ *  - S-15  stopped timer sessions, one with a pause and one of 0 seconds.
  *  - S-16  "Lab 3" in three courses, "Quiz 2" in four, and a course without a code.
  */
 
@@ -66,14 +69,43 @@ export interface SampleReport {
   reportedAt: string;
 }
 
+export interface SampleSubtask {
+  id: string;
+  assignmentId: string;
+  title: string;
+  isCompleted: boolean;
+  position: number;
+}
+
+export interface SampleTimerSession {
+  id: string;
+  assignmentId: string;
+  startedAt: string;
+  endedAt: string;
+  pausedSeconds: number;
+  durationSeconds: number;
+}
+
+export interface SampleOverride {
+  id: string;
+  assignmentId: string;
+  studyDate: string;
+  hours: number;
+}
+
 export interface SampleDataset {
   studentId: string;
   today: string;
+  /** Last day (inclusive) that sample availability covers. The loader reloads only this window. */
+  availabilityTo: string;
   courses: SampleCourse[];
   ratings: SampleRating[];
   assignments: SampleAssignment[];
   availability: SampleAvailability[];
   reports: SampleReport[];
+  subtasks: SampleSubtask[];
+  timerSessions: SampleTimerSession[];
+  overrides: SampleOverride[];
 }
 
 // ---------------------------------------------------------------------------
@@ -131,6 +163,7 @@ type CourseKey = (typeof COURSES)[number]['key'];
 
 // ---------------------------------------------------------------------------
 // Assignments (56). Offsets are days from today: negative = past, 0 = today, null = none.
+//   own        Student-entered deadline offset (S-10). Must be today or later.
 //   act        days ago of the last status change (DL-34 activity). Omitted = no activity.
 //   effortAgo  days ago the manual effort was saved. Default 5.
 // Reports below also count as activity; last_activity_at takes whichever is newer.
@@ -140,6 +173,7 @@ interface AssignmentSpec {
   c: CourseKey;
   title: string;
   due: number | null;
+  own?: number;
   st: Status;
   sub: SubmissionStatus;
   effort: number | null;
@@ -166,7 +200,8 @@ const SPECS: AssignmentSpec[] = [
   { c: 'pf', title: 'Midterm Project', due: 14, st: S.ns, sub: U.un, effort: null },
   { c: 'pf', title: 'Pseudocode Worksheet', due: null, st: S.ns, sub: U.un, effort: null },
   { c: 'pf', title: 'Debugging Exercise', due: 8, st: S.ns, sub: U.un, effort: 2 },
-  { c: 'pf', title: 'Final Project Proposal', due: null, st: S.ns, sub: U.un, effort: null },
+  // Only a Student-entered deadline (S-10).
+  { c: 'pf', title: 'Final Project Proposal', due: null, own: 20, st: S.ns, sub: U.un, effort: null },
 
   // --- Data Structures (11)
   { c: 'dsa', title: 'Lab 1', due: -30, st: S.fi, sub: U.sub, effort: 3, effortAgo: 35, act: 31 },
@@ -208,7 +243,8 @@ const SPECS: AssignmentSpec[] = [
   { c: 'dm', title: 'Graph Theory Assignment', due: null, st: S.ns, sub: U.un, effort: null },
   { c: 'dm', title: 'Logic Puzzle Set', due: 1, st: S.ns, sub: U.no, effort: 2 },
   { c: 'dm', title: 'Combinatorics Challenge', due: null, st: S.ns, sub: U.un, effort: 4 },
-  { c: 'dm', title: 'Make-up Quiz', due: 15, st: S.ns, sub: U.un, effort: 1 },
+  // Official AND Student deadline: the official one applies (data-model.md §2).
+  { c: 'dm', title: 'Make-up Quiz', due: 15, own: 10, st: S.ns, sub: U.un, effort: 1 },
 
   // --- Technical Writing (11). Last activity 9 days ago; nothing since (S-09, DL-34).
   { c: 'tw', title: 'Memo Draft', due: -18, st: S.fi, sub: U.sub, effort: 2, effortAgo: 23, act: 19 },
@@ -242,9 +278,46 @@ const REPORT_SPECS: Array<{ c: CourseKey; title: string; remaining: number; ago:
   { c: 'tw', title: 'Report Outline', remaining: 2.5, ago: 9, hour: 12 }
 ];
 
-// Availability for today and the next 6 days. null = no row = Unknown (not zero).
-// Exactly two days are blank; day 1 is an explicit 0.
-const AVAILABILITY_PATTERN: Array<number | null> = [2, 0, null, 1.5, 3, null, 2];
+const SUBTASK_SPECS: Array<{ c: CourseKey; title: string; items: Array<[string, boolean]> }> = [
+  { c: 'pf', title: 'Lab 3', items: [['Read the requirements', true], ['Write the program', false], ['Test with sample input', false]] },
+  {
+    c: 'dsa',
+    title: 'Tree Traversal Project',
+    items: [
+      ['Read the requirements', true],
+      ['Build the tree class', true],
+      ['Implement in-order traversal', false],
+      ['Implement level-order traversal', false],
+      ['Write the report', false]
+    ]
+  },
+  { c: 'dsa', title: 'Lab 3', items: [['Read the requirements', true], ['Complete implementation', false]] },
+  { c: 'db', title: 'Database Design Project', items: [['Choose a domain', false], ['Draw the ER diagram', false], ['Write the schema', false], ['Load test data', false]] },
+  { c: 'dm', title: 'Proofs Assignment', items: [['Prove the first claim', false], ['Prove the second claim', false]] },
+  { c: 'tw', title: 'Proposal Draft', items: [['Outline the problem', true], ['Write the budget section', false], ['Proofread', false]] }
+];
+
+// Stopped study sessions (S-15). duration = (end - start) - paused, as the server computes it.
+// Only stopped sessions are seeded: a seeded running timer would keep running forever.
+const TIMER_SPECS: Array<{ c: CourseKey; title: string; ago: number; hour: number; running: number; paused: number }> = [
+  { c: 'pf', title: 'Calculator Program', ago: 3, hour: 10, running: 1800, paused: 0 },
+  { c: 'pf', title: 'Calculator Program', ago: 2, hour: 15, running: 2700, paused: 300 },
+  { c: 'dsa', title: 'Lab 3', ago: 2, hour: 16, running: 3600, paused: 0 },
+  { c: 'db', title: 'Indexing Lab Report', ago: 1, hour: 18, running: 0, paused: 0 },
+  { c: 'dm', title: 'Problem Set 4', ago: 1, hour: 20, running: 1200, paused: 120 }
+];
+
+// Student overrides of the suggested allocation (S-04). `day` is days from today.
+const OVERRIDE_SPECS: Array<{ c: CourseKey; title: string; day: number; hours: number }> = [
+  { c: 'dsa', title: 'Lab 3', day: 0, hours: 1.5 },
+  { c: 'db', title: 'Lab 3', day: 3, hours: 1 },
+  // Day 1 has 0 available hours: the override is kept and the day is over-allocated (DL-51).
+  { c: 'pf', title: 'Lab 3', day: 1, hours: 1 }
+];
+
+// Availability for today and the next 13 days. null = no row = Unknown (not zero).
+// Day 1 is an explicit 0, which is different from the blank days.
+const AVAILABILITY_PATTERN: Array<number | null> = [2, 0, null, 1.5, 3, null, 2, 4, null, 2.5, 0, 3, null, 2];
 
 // ---------------------------------------------------------------------------
 // Builder
@@ -285,8 +358,7 @@ export function buildSampleData(studentId: string, today: string): SampleDataset
       title: s.title,
       description: `${s.title} for ${courseName(s.c)}. Sample data: made up for the D4 demo, not imported from Google Classroom.`,
       officialDeadline: s.due === null ? null : addDays(today, s.due),
-      // Student-entered deadlines remain empty in the E-04 approved sample dataset.
-      studentDeadline: null,
+      studentDeadline: s.own === undefined ? null : addDays(today, s.own),
       status: s.st,
       submissionStatus: s.sub,
       effortHours: s.effort,
@@ -309,13 +381,47 @@ export function buildSampleData(studentId: string, today: string): SampleDataset
     reportedAt: at(today, r.ago, r.hour)
   }));
 
+  const subtasks: SampleSubtask[] = SUBTASK_SPECS.flatMap((spec) =>
+    spec.items.map(([title, isCompleted], index) => ({
+      id: id(`subtask:${spec.c}:${spec.title}:${index}`),
+      assignmentId: assignmentId(spec.c, spec.title),
+      title,
+      isCompleted,
+      position: index + 1
+    }))
+  );
+
+  const timerSessions: SampleTimerSession[] = TIMER_SPECS.map((t, index) => {
+    const start = new Date(at(today, t.ago, t.hour));
+    const end = new Date(start.getTime() + (t.running + t.paused) * 1000);
+    return {
+      id: id(`timer:${t.c}:${t.title}:${index}`),
+      assignmentId: assignmentId(t.c, t.title),
+      startedAt: start.toISOString(),
+      endedAt: end.toISOString(),
+      pausedSeconds: t.paused,
+      durationSeconds: t.running
+    };
+  });
+
+  const overrides: SampleOverride[] = OVERRIDE_SPECS.map((o) => ({
+    id: id(`override:${o.c}:${o.title}:${o.day}`),
+    assignmentId: assignmentId(o.c, o.title),
+    studyDate: addDays(today, o.day),
+    hours: o.hours
+  }));
+
   return {
     studentId,
     today,
+    availabilityTo: addDays(today, AVAILABILITY_PATTERN.length - 1),
     courses,
     ratings,
     assignments,
     availability,
-    reports
+    reports,
+    subtasks,
+    timerSessions,
+    overrides
   };
 }
