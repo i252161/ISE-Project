@@ -2,7 +2,7 @@
 
 **Owner:** Ahmad · **Reviewer:** Ali (DL-56)
 
-**Tier:** Committed (DL-19) · **Status:** blocked: E-05 not built · **Plan:** plan.md v03 §7
+**Tier:** Committed (DL-19) · **Status:** built by Ali on `slice/S-16-search` because Ahmad had not started it; review by Ahmad pending · **Plan:** plan.md v03 §7
 
 ## What the Student can do
 - Search assignments by title.
