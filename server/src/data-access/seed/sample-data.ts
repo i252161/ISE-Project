@@ -214,7 +214,9 @@ const SPECS: AssignmentSpec[] = [
   { c: 'tw', title: 'Memo Draft', due: -18, st: S.fi, sub: U.sub, effort: 2, effortAgo: 23, act: 19 },
   { c: 'tw', title: 'Memo Final', due: -12, st: S.fi, sub: U.sub, effort: 2, effortAgo: 17, act: 13 },
   { c: 'tw', title: 'Report Outline', due: -4, st: S.as, sub: U.no, effort: 3, effortAgo: 12, act: 9 },
-  { c: 'tw', title: 'Proposal Draft', due: 3, st: S.ns, sub: U.no, effort: 6 },
+  // This is the first +21-day assignment by deterministic id; it uses the seeded 8.5 h total,
+  // so real S-03 places its start-by on today for the S-09 example.
+  { c: 'tw', title: 'Proposal Draft', due: 21, st: S.ns, sub: U.no, effort: 8.5 },
   { c: 'tw', title: 'Technical Report', due: 10, st: S.ns, sub: U.un, effort: 8 },
   { c: 'tw', title: 'Peer Review Exercise', due: 5, st: S.ns, sub: U.un, effort: 2 },
   { c: 'tw', title: 'Presentation Slides', due: 16, st: S.ns, sub: U.un, effort: null },
