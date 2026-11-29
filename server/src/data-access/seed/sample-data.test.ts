@@ -34,12 +34,15 @@ describe('E-04 sample data: deterministic dataset', () => {
     expect([...new Set(data.assignments.map((a) => a.submissionStatus))].sort()).toEqual(['not_submitted', 'submitted', 'unavailable']);
   });
 
-  it('has past, today, shared, and future deadlines and searchable titles', () => {
+  it('has past, today, shared, and future deadlines', () => {
     const deadlines = data.assignments.map((a) => a.officialDeadline).filter((d): d is string => d !== null);
     expect(deadlines.some((d) => d < TODAY)).toBe(true);
-    expect(deadlines.some((d) => d === TODAY)).toBe(true);
+    expect(deadlines.filter((d) => d === TODAY)).toHaveLength(1);
     expect(deadlines.some((d) => d >= addDays(TODAY, 14))).toBe(true);
     expect(deadlines.filter((d) => d === addDays(TODAY, 4))).toHaveLength(2);
+  });
+
+  it('makes search testable: "Lab 3" appears in more than one course', () => {
     const labs = data.assignments.filter((a) => a.title === 'Lab 3');
     expect(new Set(labs.map((a) => a.courseId)).size).toBeGreaterThanOrEqual(2);
   });
@@ -67,6 +70,33 @@ describe('E-04 sample data: deterministic dataset', () => {
       { course: 'Technical Writing', last: addDays(TODAY, -9) }
     ]);
     expect(lastActivityByCourse.filter((item) => item.course !== 'Technical Writing').every((item) => item.last! >= addDays(TODAY, -7))).toBe(true);
+  });
+
+  it('keeps every seeded value within the data-model limits', () => {
+    const halfStep = (value: number) => value * 2 === Math.trunc(value * 2);
+    for (const assignment of data.assignments) {
+      if (assignment.effortHours !== null) {
+        expect(assignment.effortHours).toBeGreaterThanOrEqual(0.5);
+        expect(assignment.effortHours).toBeLessThanOrEqual(200);
+        expect(halfStep(assignment.effortHours)).toBe(true);
+      }
+      expect((assignment.effortHours === null) === (assignment.effortUpdatedAt === null)).toBe(true);
+    }
+    for (const day of data.availability) {
+      expect(day.hours).toBeGreaterThanOrEqual(0);
+      expect(day.hours).toBeLessThanOrEqual(24);
+      expect(halfStep(day.hours)).toBe(true);
+    }
+    for (const report of data.reports) {
+      expect(report.remainingHours).toBeGreaterThanOrEqual(0);
+      expect(report.remainingHours).toBeLessThanOrEqual(200);
+      expect(halfStep(report.remainingHours)).toBe(true);
+    }
+    for (const rating of data.ratings) {
+      expect(Number.isInteger(rating.rating)).toBe(true);
+      expect(rating.rating).toBeGreaterThanOrEqual(1);
+      expect(rating.rating).toBeLessThanOrEqual(5);
+    }
   });
 
   it('is deterministic and uses unique ids', () => {
@@ -101,6 +131,11 @@ describe('E-04 sample data: PostgreSQL reload safety', () => {
     expect(secondCounts).toEqual(firstCounts);
     expect(firstCounts.courses).toBe(5);
     expect(firstCounts.assignments).toBeGreaterThanOrEqual(50);
+    expect(firstCounts.subtasks).toBe(0);
+    expect(firstCounts.overrides).toBe(0);
+    expect(firstCounts.timer_sessions).toBe(0);
+    expect(firstCounts.baselines).toBe(0);
+    expect(firstCounts.student_deadlines).toBe(0);
     const duplicates = await pool().query(
       `SELECT table_name, duplicate_key, row_count FROM (
          SELECT 'courses'::text AS table_name, name AS duplicate_key, count(*)::int AS row_count
