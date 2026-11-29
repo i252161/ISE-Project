@@ -31,7 +31,7 @@ Open three terminals in the repository root. Use `--prefix`; never run `npm inst
 - **Module boundaries:** `npm --prefix server run check:boundaries` (dependency-cruiser; a warning about a global install is not a violation).
 - **Client build:** `npm --prefix client run build`
 
-Last full run on `main` (Rehan, Windows, 2026-11-29, commit `50a036d`): server tests 21 files, 182 passed; boundaries no violations (84 modules, 221 dependencies); client build succeeded (35 modules). Details: `evidence/Test-Evidence.md`.
+Last full run on `main` (Ahmad, Windows, 2026-11-29, commit `288529b`): server tests 24 files, 210 passed; boundaries no violations (91 modules, 249 dependencies); server and client builds succeeded (client 40 modules). Details: `evidence/Test-Evidence.md`.
 
 ## Sample data
 
@@ -46,15 +46,15 @@ A modular monolith: 11 backend modules in `server/src/` (api-layer, planning-cor
 Merged on `main`:
 
 - Setup: E-01 walking skeleton, E-02 demo session, E-03 design artefacts and database migration, E-04 sample data, E-05 assignment list and detail screens.
-- S-01 daily study availability, S-02 course ratings, S-03 start-by dates, S-04 shortage suggestions and adjustable allocation, S-07 remaining-hours reports, S-09 course-balance and start-by warnings, S-10 student-entered deadlines, S-14 subtasks, S-15 study timer.
+- S-01 daily study availability, S-02 course ratings, S-03 start-by dates, S-04 shortage suggestions and adjustable allocation, S-07 remaining-hours reports, S-08 assignment status, S-09 course-balance and start-by warnings, S-10 student-entered deadlines, S-14 subtasks, S-15 study timer, S-16 search, filter and sort.
 
 How each was checked is in `evidence/` (`Workflow-Evidence-Log.md`, `Test-Evidence.md`, `Quality-Gates-Checklist.md`). Slices that are merged but whose screens were not tried by hand are marked "not yet verified" there.
 
-**Not built:** S-08 (status controls: Not Started, Already Started, Finished, Submitted), S-16 (search and filter) and every other slice in `plan.md` that is not listed above. Google Classroom and Calendar sync, push notifications and AI features are not part of this build.
+**Not built:** every other slice in `plan.md` that is not listed above (for example the reserve slice S-19), Google Classroom and Calendar sync, push notifications and AI features.
 
 ## Known limits
 
-- S-09: the "confirmed Not Started" warning (FR-08-AC5) is covered by automated tests with a fixture flag only, because S-08 is not built; it cannot appear on real data.
+- S-09: the "confirmed Not Started" warning (FR-08-AC5) is covered by automated tests with a fixture flag only, because the balance-warnings service always passes `notStartedConfirmed: false` (`server/src/planning-core/balance-warnings/service.ts`); it cannot appear on real data.
 - NFR-01 (list and start-by in under 3 seconds for up to 50 assignments) was measured on the Vite dev server with 56 sample assignments: slowest page load 585 ms. NFR-04 (7 days of availability and ratings in under 5 minutes, unaided) had one valid unaided run of 1 min 15 s; a small sample. NFR-02 and NFR-03 were not measured.
 - The wireframe team review (`docs/design/wireframes.md` section 13) has not been held.
 - Some decisions are still to be written into `decision-log.md` (see `evidence/Quality-Gates-Checklist.md`).

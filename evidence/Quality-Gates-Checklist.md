@@ -371,7 +371,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 1 | Requirement IDs linked | ☑ | `slices/S-16-search-filter.md` | FR-17-AC1 to AC9, DL-41, TA-03 |
 | 1 | Acceptance criteria clear | ☑ | `slices/S-16-search-filter.md`; PRD FR-17-E1 to E8 | |
 | 1 | Blocking open decisions resolved | ☑ | PRD OQ-39 (resolved); DL-41 | OQ-41 (does NFR-01 apply here) is still open in the PRD |
-| 2 | Core behaviour checked by a team member | ☐ | Workflow log row 30 | Checked by the author (Ali) in the browser; reviewer Ahmad has not recorded a decision (PR #55 was merged by Subhan first) |
+| 2 | Core behaviour checked by a team member | ☑ | Workflow log rows 30 and 32 | Checked by the author (Ali) in the browser (row 30); reviewed by Ahmad on `main`, who ran the browser checks himself (row 32, Accept) |
 | 2 | Important negative cases checked | ☑ | Test-Evidence "S-16 / FR-17-E5 and invalid input" | Reversed range, malformed and repeated filters, other Student, no session |
 | 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence S-16 EP and BVA rows | Range ends included, the next day excluded |
 | 3 | Boundary check passes | ☑ | Workflow log row 30 | No violations (91 modules, 248 dependencies) |
