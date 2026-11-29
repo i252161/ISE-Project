@@ -1,0 +1,46 @@
+name: Deploy Azure App Service
+
+on:
+  push:
+    branches: [deploy/azure]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Build client
+        run: |
+          npm ci --prefix client
+          npm run build --prefix client
+
+      - name: Build server and prepare runtime dependencies
+        run: |
+          npm ci --prefix server
+          npm run build --prefix server
+          mkdir -p server/dist/data-access/migrations
+          cp server/src/data-access/migrations/*.sql server/dist/data-access/migrations/
+          npm ci --omit=dev --prefix server
+
+      - name: Package ready-to-run app
+        run: zip -r app.zip server/package.json server/package-lock.json server/dist server/node_modules client/dist
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: app.zip

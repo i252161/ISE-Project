@@ -1,5 +1,7 @@
 import Fastify, { FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
+import fastifyStatic from '@fastify/static';
+import path from 'node:path';
 import { sessions } from '../data-access/index';
 import { registerAssignmentRoutes } from './assignments/routes';
 import { registerAvailabilityRoutes } from './availability/routes';
@@ -28,15 +30,24 @@ const SESSION_COOKIE = 'sid';
 // Everything else requires a valid session (E-02).
 const PUBLIC_ROUTES = new Set(['GET /api/health', 'POST /api/demo/session']);
 
-export async function buildApp(options: { logger?: boolean; clock?: () => Date } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: options.logger ?? true });
+export async function buildApp(options: { logger?: boolean; clock?: () => Date; clientDist?: string } = {}): Promise<FastifyInstance> {
+  const app = Fastify({ logger: options.logger ?? true, trustProxy: process.env.NODE_ENV === 'production' });
 
   await app.register(cookie);
+  await app.register(fastifyStatic, {
+    root: options.clientDist ?? path.resolve(__dirname, '../../../client/dist'),
+    prefix: '/',
+    wildcard: false
+  });
 
   app.decorateRequest('student', null);
 
   app.addHook('onRequest', async (request, reply) => {
-    const routeKey = `${request.method} ${request.url.split('?')[0]}`;
+    const pathname = request.url.split('?')[0] ?? '/';
+    if (pathname !== '/api' && !pathname.startsWith('/api/')) {
+      return;
+    }
+    const routeKey = `${request.method} ${pathname}`;
     if (PUBLIC_ROUTES.has(routeKey)) {
       return;
     }
@@ -107,6 +118,21 @@ export async function buildApp(options: { logger?: boolean; clock?: () => Date }
   registerStudyTimerRoutes(app, { clock: options.clock });
   // [S-16] Search, filter & sort routes
   // [S-19] Recurring weekly availability baseline routes
+
+  app.setNotFoundHandler(async (request, reply) => {
+    const pathname = request.url.split('?')[0] ?? '/';
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      return reply.code(404).send({
+        statusCode: 404,
+        error: 'Not Found',
+        message: `Route ${request.method}:${pathname} not found`
+      });
+    }
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      return reply.type('text/html; charset=utf-8').sendFile('index.html');
+    }
+    return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Not Found' });
+  });
 
   return app;
 }
