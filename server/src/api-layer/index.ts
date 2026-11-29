@@ -3,8 +3,16 @@ import cookie from '@fastify/cookie';
 import { sessions } from '../data-access/index';
 import { registerAssignmentRoutes } from './assignments/routes';
 import { registerAvailabilityRoutes } from './availability/routes';
+import { registerCourseRatingRoutes } from './ratings/routes'; // [S-02] Course rating routes
 import { registerStartByRoutes } from './start-by/routes';
 import { registerRemainingHoursRoutes } from './remaining-hours/routes';
+import { registerSubtaskRoutes } from './subtasks/routes';
+import { registerAllocationRoutes } from './allocation/routes';
+
+import { registerBalanceWarningRoutes } from './balance-warnings/routes';
+import { registerStudyTimerRoutes } from './study-timer/routes'; // [S-15] study timer routes
+import { registerManualDeadlineRoutes } from './manual-deadline/routes'; // [S-10] manual deadline routes
+import { registerStatusRoutes } from './status/routes'; // [S-08] assignment status routes
 
 // The API Layer reaches the Data Access Layer only through `sessions` (agent.md §4.3, DL-44).
 type SessionPrincipal = NonNullable<Awaited<ReturnType<typeof sessions.validate>>>;
@@ -80,16 +88,23 @@ export async function buildApp(options: { logger?: boolean; clock?: () => Date }
   // [S-01] Availability routes
   registerAvailabilityRoutes(app, { clock: options.clock });
   // [S-02] Course rating routes
+  registerCourseRatingRoutes(app);
   // [S-03] Start-by date & manual effort routes
   registerStartByRoutes(app);
   // [S-04] Allocation & shortage suggestion routes
+  registerAllocationRoutes(app);
   // [S-07] Remaining hours progress report routes
   registerRemainingHoursRoutes(app);
   // [S-08] Assignment status routes
+  registerStatusRoutes(app);
   // [S-09] Course-balance & start-by warning routes
+  registerBalanceWarningRoutes(app, { clock: options.clock });
   // [S-10] Manual deadline routes
+  registerManualDeadlineRoutes(app, { clock: options.clock });
   // [S-14] Subtasks routes
+  registerSubtaskRoutes(app);
   // [S-15] Study timer routes
+  registerStudyTimerRoutes(app, { clock: options.clock });
   // [S-16] Search, filter & sort routes
   // [S-19] Recurring weekly availability baseline routes
 
