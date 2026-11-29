@@ -44,4 +44,6 @@ export type { Subtask, SubtaskResult } from './subtasks/index';
 export { getStudyTimer, pauseStudyTimer, resumeStudyTimer, startStudyTimer, stopStudyTimer } from './study-timer/index';
 export type { StudyTimerDetailSummary, StudyTimerResult, StudyTimerSession, StudyTimerSnapshot } from './study-timer/index';
 // [S-16] Search, filter & sort exports
+export { searchAssignments, validateSearchQuery, matchesFilters } from './search/index';
+export type { AssignmentFilters, SearchAssignmentsResult } from './search/index';
 // [S-19] Recurring weekly availability baseline exports
