@@ -1,6 +1,6 @@
 # Decision Log
 
-Project: Google Classroom-Linked AI Academic Deadline Planner. Referenced by ADR-001 to ADR-006, by step-2-architectural-decisions.md and by ASRs_and_Architectural_Drivers.md. Last updated 15 November 2026. DL-02, DL-13, DL-14 and DL-15 were closed later the same day. DL-16 was added after the PRD gained FR-15 to FR-17. DL-17 was added when the ADRs were aligned to the validated PRD. DL-18 to DL-41 were added on 27 November 2026 after the D4 decision meeting (plan.md v02, §4.1). DL-42 to DL-54 were added later the same day as corrections and gap resolutions; DL-21 and DL-39 are marked as superseded rather than rewritten. DL-55 (contract-first foundation) and DL-56 (team assignment) were added for plan.md v03.
+Project: Google Classroom-Linked AI Academic Deadline Planner. Referenced by ADR-001 to ADR-006, by step-2-architectural-decisions.md and by ASRs_and_Architectural_Drivers.md. Last updated 29 November 2026. DL-02, DL-13, DL-14 and DL-15 were closed later the same day. DL-16 was added after the PRD gained FR-15 to FR-17. DL-17 was added when the ADRs were aligned to the validated PRD. DL-18 to DL-41 were added on 27 November 2026 after the D4 decision meeting (plan.md v02, §4.1). DL-42 to DL-54 were added later the same day as corrections and gap resolutions; DL-21 and DL-39 are marked as superseded rather than rewritten. DL-55 (contract-first foundation) and DL-56 (team assignment) were added for plan.md v03. DL-60 to DL-66 record implementation decisions and a contract discrepancy identified during slice reviews.
 
 **Status values:**
 
@@ -210,11 +210,11 @@ Rule from the ASR file: an unresolved Open Question is not approved behaviour. E
 
 ### DL-23: PostgreSQL in Docker Desktop
 
-- **Status:** Decided by the team on 27 November 2026 (plan.md D-26).
-- **Decision:** PostgreSQL runs in Docker Desktop, using Docker Compose (architecture.md §9.5).
+- **Status:** Superseded for local development and test execution by the E-01 implementation.
+- **Decision:** The planned Docker Desktop / Docker Compose setup was replaced by the `embedded-postgres` npm package, which starts local PostgreSQL for development and tests. Docker is not required by the current repository setup (`server/package.json`, README.md).
 - **Alternatives considered:** installing PostgreSQL directly on each laptop.
-- **Note:** on 27 November, Docker was not found on at least one team laptop. Installing it is part of enabling work E-00.
-- **Used by:** plan.md (E-00, E-01), README.md.
+- **Reason recorded in the repository:** Docker was not found on at least one team laptop; the E-01 implementation uses embedded PostgreSQL instead.
+- **Used by:** plan.md (E-00, E-01), README.md; superseded by the current E-01 setup.
 
 ### DL-24: Local execution only
 
@@ -606,12 +606,48 @@ Rule from the ASR file: an unresolved Open Question is not approved behaviour. E
 - **Alternatives considered:** empty arrays for unbuilt parts (indistinguishable from "none"); each slot fetching only its own route (the contract already puts these parts in the detail response); a router package (a new package needs a team decision).
 - **Used by:** E-05, S-01, S-02, S-03, S-04, S-07 to S-10, S-14 to S-16.
 
-### DL-60: D4 password-backed planner accounts
+### DL-66: D4 password-backed planner accounts
 
 - **Status:** Approved by Subhan for this implementation on 29 November 2026; group review remains open. Recorded in ADR-007.
 - **Decision:** D4 supports sign-up and sign-in with a normalized email identifier and a 12–128 character password hashed with versioned scrypt (random 16-byte salt). Registration creates a non-sample Student in one Data Access transaction. Credential Handling validates and verifies credentials; failed logins return a generic response and ten consecutive failures lock the account for 15 minutes. Successful registration and login use the existing server-side application session and HttpOnly, SameSite=Lax cookie (Secure in production). The Demo Student remains available only through an explicit demo action. Password reset and email verification are not available because there is no email service; the UI must state this gap.
 - **Supersedes:** ADR-006 Decision 1 and its no-password rationale only for local D4 planner accounts. Google OAuth and the remaining decisions in ADR-006 stay deferred or unchanged.
 - **Used by:** ADR-007, migration `0015_password_accounts.sql`, Credential Handling, Data Access Layer, API Layer and PWA Client.
+### DL-60: S-09 confirmed Not Started input
+
+- **Status:** Recorded from the S-09 implementation and evidence.
+- **Decision:** The warning rules receive a `notStartedConfirmed` flag. It is true only for an explicitly confirmed Not Started state; the service passes false while S-08 is unavailable, so the confirmed-Not-Started branch is verified with fixtures until S-08 supplies that state.
+- **Used by:** S-09, FR-08-AC5.
+
+### DL-61: S-09 urgent start-by threshold
+
+- **Status:** Recorded from the S-09 implementation and evidence.
+- **Decision:** An unfinished, unsubmitted assignment is urgent when its start-by date is today or earlier, unless Started or Not Started has been explicitly confirmed.
+- **Used by:** S-09, FR-08 and BR-10.
+
+### DL-62: S-09 recent activity threshold
+
+- **Status:** Recorded from the S-09 implementation and evidence.
+- **Decision:** Activity exactly 7 Asia/Karachi calendar days ago is recent; activity 8 days ago is not recent.
+- **Used by:** S-09, DL-34.
+
+### DL-63: S-09 calendar-day timezone
+
+- **Status:** Recorded from the S-09 implementation and evidence; aligns with DL-52.
+- **Decision:** S-09 date arithmetic uses Asia/Karachi calendar days, converting timestamps to that timezone before comparing days.
+- **Used by:** S-09, DL-52.
+
+### DL-64: S-09 activity timestamp
+
+- **Status:** Recorded from the S-09 implementation and evidence.
+- **Decision:** The activity timestamp used by S-09 is `last_activity_at`. Timer sessions do not count as activity.
+- **Used by:** S-09, DL-34.
+
+### DL-65: S-04 allocation capacity wording discrepancy
+
+- **Status:** Open; contract owner clarification is needed.
+- **Discrepancy:** DL-51 rejects a new allocation override that exceeds the day's available capacity, while `api-contract.md` §6 says to preserve an override and report over-allocation. DL-51 distinguishes a rejected new edit from a previously saved override that becomes over-allocated after availability changes; §6 does not state that distinction clearly.
+- **Current implementation recorded in the S-04 review:** S-04 follows DL-51. Do not treat this entry as a contract amendment; reconcile §6 with the contract owner.
+- **Used by:** S-04, DL-51, `api-contract.md` §6.
 
 ## Gates
 

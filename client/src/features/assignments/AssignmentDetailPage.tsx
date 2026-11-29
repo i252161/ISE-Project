@@ -83,9 +83,9 @@ export function AssignmentDetailPage({ id }: { id: string }) {
           {a.description && <p>{a.description}</p>}
 
           {/* --- E-03 shared assignment detail page: slice-owned slots (DL-55). One line each. --- */}
-          <section data-slice-slot="S-03-start-by" style={slot}><StartByAssignmentSlot key={a.id} assignmentId={a.id} /></section>
+          <section data-slice-slot="S-03-start-by" style={slot}><StartByAssignmentSlot key={`${a.id}-${a.version}-${a.latestRemainingHours?.reportedAt ?? ''}`} assignmentId={a.id} onSaved={() => { void fetchAssignment(a.id).then(setA).catch(() => undefined); }} /></section>
           <section data-slice-slot="S-04-allocation" style={slot}><a href={`#/allocation/${encodeURIComponent(a.id)}`}>View and adjust daily allocation</a></section>
-          <section data-slice-slot="S-07-remaining-hours" style={slot}><RemainingHoursAssignmentSlot key={a.id} assignmentId={a.id} /></section>
+          <section data-slice-slot="S-07-remaining-hours" style={slot}><RemainingHoursAssignmentSlot key={`${a.id}-${a.version}-${a.latestRemainingHours?.reportedAt ?? ''}`} assignmentId={a.id} onSaved={() => { void fetchAssignment(a.id).then(setA).catch(() => undefined); }} /></section>
           <section data-slice-slot="S-08-status" style={slot}><StatusSlot key={a.id} assignmentId={a.id} status={a.status} submissionStatus={a.submissionStatus} isSample={a.isSample} version={a.version} onSaved={(next) => setA((current) => current ? { ...current, ...next } : current)} /></section>
           <section data-slice-slot="S-09-balance-warnings" style={slot}>
             <h3>Warnings</h3>

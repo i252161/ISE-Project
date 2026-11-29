@@ -1,6 +1,6 @@
 # ADR-006: Identity, Credential Handling, Revocation and AI Data Boundary
 
-**D4 identity note (29 November 2026):** ADR-007, recorded as DL-60, supersedes Decision 1 and the no-password rationale for the D4 local planner account. All Google token, scope, revocation and AI privacy decisions in this ADR remain unchanged; Google OAuth stays deferred in D4.
+**D4 identity note (29 November 2026):** ADR-007, recorded as DL-66, supersedes Decision 1 and the no-password rationale for the D4 local planner account. All Google token, scope, revocation and AI privacy decisions in this ADR remain unchanged; Google OAuth stays deferred in D4.
 
 ## Status
 

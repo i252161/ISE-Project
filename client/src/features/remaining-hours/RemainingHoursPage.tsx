@@ -61,7 +61,7 @@ function formatStateLabel(item: AssignmentPlanningItem): string {
   }
 }
 
-export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } = {}) {
+export function RemainingHoursPage({ assignmentId, onSaved }: { assignmentId?: string; onSaved?: () => void } = {}) {
   const [plan, setPlan] = useState<StudentPlanResponse | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -138,6 +138,7 @@ export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } =
       // Clear draft for this assignment after successful report
       setDrafts((prev) => ({ ...prev, [item.assignmentId]: '' }));
       await loadPlan();
+      onSaved?.();
     } catch {
       setErrors((prev) => ({ ...prev, [item.assignmentId]: 'Could not save the report. Check your connection and try again.' }));
     } finally {
@@ -264,6 +265,6 @@ export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } =
   );
 }
 
-export function RemainingHoursAssignmentSlot({ assignmentId }: { assignmentId: string }) {
-  return <RemainingHoursPage assignmentId={assignmentId} />;
+export function RemainingHoursAssignmentSlot({ assignmentId, onSaved }: { assignmentId: string; onSaved?: () => void }) {
+  return <RemainingHoursPage assignmentId={assignmentId} onSaved={onSaved} />;
 }

@@ -45,11 +45,46 @@
 
 | Check | Done? | Evidence link | Notes |
 |---|---|---|---|
-| Main end-to-end flows work | ☐ | | |
-| Promised (committed) scope is demonstrable | ☐ | | |
-| Important edge cases checked | ☐ | | |
+| Main end-to-end flows work | ☑ | Gate 5 run below (Ali, 2026-11-29, `main` at `a3718c0`) | Every merged slice's main flow passed through the API with the demo session: E-02, E-05, S-01, S-02, S-03, S-04, S-07, S-08, S-09, S-10, S-14, S-15. Browser check of the assignment detail page found leftover merge text and a version error; both are fixed in PR #53 (not merged at the time of this record) |
+| Promised (committed) scope is demonstrable | ☑ | Gate 5 run below; Test-Evidence "S-16 / screen" and "Fresh main (S-08, S-16, detail-page fix merged)" | Updated 2026-11-29 (Ali): all 11 committed slices are on `main` at `c3bd8be` (S-16 merged in PR #55 after the Gate 5 run); 210 tests pass. S-16 was checked in the browser on its branch. The deferred slices (S-05, S-06, S-11, S-12, S-13, S-17, S-18) and the reserve S-19 are not delivered (DL-19) |
+| Important edge cases checked | ☑ | Gate 5 run below | Rejected as expected: availability 24.5 h, rating 6, effort 0, allocation 0.3 h, remaining hours 201, yesterday as Student deadline, 201-character subtask title (all 400). Stale versions (effort, status, subtask delete) give 409; a second timer start gives 409; no session gives 401 |
 | Selected NFRs measured (for example NFR-01 timing, NFR-04 onboarding), with actual values recorded | ☑ | `Test-Evidence.md`, rows "NFR-01-AC1" and "NFR-04-AC1" | NFR-01: slowest 585 ms against a 3 s limit, 56 assignments, Vite dev server. NFR-04: one valid unaided run of 1 min 15 s against a 5 min limit; the first run (1 min 5 s) is not valid because help was given. Small sample, one person per run. NFR-02 and NFR-03 were not measured here |
-| Critical failures resolved, or listed as known issues | ☐ | | |
+| Critical failures resolved, or listed as known issues | ☑ | Gate 5 run below | All three found by Gate 5 are resolved (updated 2026-11-29, Ali): (1) detail-page stray text and S-03/S-07 version error, fixed in PR #53 (merged); (2) the S-10 slot version error, fixed in PR #56 (merged); (3) S-16 built and merged in PR #55. No other failure found. Known limits stay as in the final report (deferred slices, NFR-02/NFR-03 not measured) |
+
+### Gate 5 run (Ali, 2026-11-29, Windows, `main` at `a3718c0`, S-08 included)
+
+API check, done with Node `fetch` against the local dev server and a demo session. The browser part covered only the assignment detail page.
+
+1. Clean install from the lockfiles: `npm --prefix server ci` and `npm --prefix client ci`, both 0 vulnerabilities.
+2. Checks:
+   - `npm --prefix server test`: 22 files, 196 of 196 passed; the run ended by itself (16.6 s)
+   - `npm --prefix server run check:boundaries`: no dependency violations (88 modules, 236 dependencies)
+   - `npm --prefix server run build`: passed
+   - `npm --prefix client run build`: passed (37 modules)
+3. Start as in README: `dev:db`, then `seed:sample` (5 courses, 4 ratings, 56 assignments, 5 availability rows, 12 reports), the server and the client.
+4. Main flow per slice (HTTP status and result):
+   - E-02: `POST /api/demo/session` 200 with cookie; `GET /api/me` 200
+   - E-05: `GET /api/assignments` 200, 56 items; detail 200
+   - S-01: 7-day availability 200; 10 h saved for 14 days (200); 24.5 h rejected (400)
+   - S-02: 5 courses; rating 4 saved as "High" (200); 6 rejected (400)
+   - S-03: effort 4 h saved (200); 0 rejected (400); stale version 409; `GET /api/planning` 200, 56 items. States across the sample: 13 scheduled, 14 shortage, 17 completed, 3 deadline passed, 3 no estimate, 6 no deadline
+   - S-04: allocation view 200; 1.5 h override saved (200); 0.3 h rejected (400)
+   - S-07: 3.5 h left reported (200); 201 rejected (400)
+   - S-08: Already Started (200, last activity set, submission status unchanged); Finished (200, planning "completed"); stale version 409; back to Already Started (200)
+   - S-09: `GET /api/warnings` 200, with an "urgent_start_by" warning
+   - S-10: Student deadline today+6 on an undated assignment saved (200, applicable deadline 2026-12-05); yesterday rejected (400)
+   - S-14: add (200, title trimmed), tick (200), stale delete 409, delete (200), 201-character title rejected (400)
+   - S-15: start (200), second start 409 TIMER_ALREADY_RUNNING, stop (200)
+   - No session: `GET /api/assignments` 401
+5. NFR-01 API timing (5 runs each, 56 sample assignments, local dev server, server-side response time as seen by the client):
+   - `GET /api/assignments`: 15.5, 15.9, 8.9, 8.5, 12.6 ms (median 12.6 ms, max 15.9 ms)
+   - `GET /api/planning`: 28.5, 30.6, 28.6, 16.8, 28.9 ms (median 28.6 ms, max 30.6 ms)
+
+   Both are far below 3 s. These are API times only; the earlier page-load timings above remain the NFR-01 page evidence.
+6. Browser (detail page of "SQL Queries Assignment"):
+   - The page showed the stray text `slice/S-03-S-07-detail-slots` and `main`, and old duplicate "not built yet" S-03, S-04 and S-07 slots.
+   - Clicking "Already Started" and then saving effort gave "This was changed somewhere else." (409).
+   - Both were fixed in PR #53 and re-checked on that branch: no stray text; status then effort save, and effort then status, both saved without an error; the S-03 and S-07 sections showed the new values.
 
 ## Record: S-01 Enter daily study availability
 
@@ -346,3 +381,44 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Any design change recorded in the ADR or decision log | ☑ | DL-16, DL-34, DL-43, DL-57; Workflow row 16 | Approved Data Access export-slot gap is recorded in row 16; no migration was added. |
 | 4 | Previously accepted slices re-checked | ☐ | Test-Evidence.md, “S-15 / regression” | Assertions passed (15 files, 127 tests); Vitest did not exit and was interrupted. Reviewer has not re-run. |
 | 4 | Merged and runs from a clean start (migrations apply) | ☐ | PR #31; PR #34; Test-Evidence.md, “S-15 / regression” | Both PRs are in merge history. The cited suite was run before merge; a post-merge clean-start migration run is NOT VERIFIED. |
+## Record: S-08 Assignment status
+
+**Slice:** S-08 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-08-status.md` | Buttons and separate Submitted display; reminders and Classroom detection out of scope |
+| 1 | Requirement IDs linked | ☑ | `slices/S-08-status.md` | FR-09 (AC2, AC3, AC4, AC6), FR-10 (AC2, AC3, AC5 display), FR-07-AC5, BR-08, BR-09, DL-34 |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-08-status.md` | |
+| 1 | Blocking open decisions resolved | ☑ | decision-log.md DL-34 | api-contract §8 says every status change is activity; DL-34 (followed) excludes Not Started |
+| 2 | Core behaviour checked by a team member | ☑ | Workflow log row 28; Test-Evidence S-08 rows | Reviewed by Ali (Accept) |
+| 2 | Important negative cases checked | ☑ | Test-Evidence S-08 rows | Stale version 409, other Student 404, no session 401, invalid bodies 400 |
+| 2 | Relevant EP/BVA cases checked | ☑ | `status/routes.test.ts` | Each status value; version 0, 1.5, "1" rejected |
+| 3 | Boundary check passes | ☑ | Workflow log row 28 | No violations (88 modules, 236 dependencies) |
+| 3 | Only agreed backend modules/interfaces used | ☑ | PR #50 diff | `status/` folders and marked lines; an appended S-08 block in `data-access/index.ts` (no slot existed) |
+| 3 | No prohibited technology | ☑ | PR #50 diff | No package, lockfile, migration or dependency-cruiser change |
+| 3 | Only Data Access touches PostgreSQL | ☑ | `data-access/status/queries.ts` | Student-scoped; the route imports Planning Core only |
+| 3 | Design changes recorded | ☑ | Workflow log row 28 | The DL-34 / api-contract §8 difference is noted |
+| 4 | Previously accepted slices re-checked | ☑ | Test-Evidence "S-08 / review run" | 196 of 196 passed |
+| 4 | Merged and runs from a clean start | ☑ | PR #50; Test-Evidence "Fresh main (S-08, S-16, detail-page fix merged)" | Run by Ali on `c3bd8be`: 210 passed, boundaries clean, both builds |
+
+## Record: S-16 Search, filter and sort assignments
+
+**Slice:** S-16 **plan.md version:** v03
+
+| Gate | Check | Done? | Evidence link | Notes |
+|---|---|---|---|---|
+| 1 | Scope written | ☑ | `slices/S-16-search-filter.md` | |
+| 1 | Requirement IDs linked | ☑ | `slices/S-16-search-filter.md` | FR-17-AC1 to AC9, DL-41, TA-03 |
+| 1 | Acceptance criteria clear | ☑ | `slices/S-16-search-filter.md`; PRD FR-17-E1 to E8 | |
+| 1 | Blocking open decisions resolved | ☑ | PRD OQ-39 (resolved); DL-41 | OQ-41 (does NFR-01 apply here) is still open in the PRD |
+| 2 | Core behaviour checked by a team member | ☐ | Workflow log row 30 | Checked by the author (Ali) in the browser; reviewer Ahmad has not recorded a decision (PR #55 was merged by Subhan first) |
+| 2 | Important negative cases checked | ☑ | Test-Evidence "S-16 / FR-17-E5 and invalid input" | Reversed range, malformed and repeated filters, other Student, no session |
+| 2 | Relevant EP/BVA cases checked | ☑ | Test-Evidence S-16 EP and BVA rows | Range ends included, the next day excluded |
+| 3 | Boundary check passes | ☑ | Workflow log row 30 | No violations (91 modules, 248 dependencies) |
+| 3 | Only agreed backend modules/interfaces used | ☑ | PR #55 diff | `search/` folders, the `[S-16]` lines, and the E-05 list route (its comment said S-16 adds the filters there) |
+| 3 | No prohibited technology | ☑ | PR #55 diff | No package, lockfile, migration or dependency-cruiser change |
+| 3 | Only Data Access touches PostgreSQL | ☑ | PR #55 diff | No new query; reuses E-05's Student-scoped list |
+| 3 | Design changes recorded | ☑ | Workflow log row 30 | Built by Ali instead of Ahmad (reassignment, as with S-02) |
+| 4 | Previously accepted slices re-checked | ☑ | Test-Evidence "Fresh main (S-08, S-16, detail-page fix merged)" | 210 of 210 passed |
+| 4 | Merged and runs from a clean start | ☑ | PR #55 (merged, `c3bd8be`) | Run by Ali on `c3bd8be` after a clean `npm ci` |

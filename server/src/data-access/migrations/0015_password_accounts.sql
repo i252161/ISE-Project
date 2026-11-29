@@ -1,4 +1,4 @@
--- D4 password accounts (ADR-007, DL-60). Password hashes use versioned scrypt encoding.
+-- D4 password accounts (ADR-007, DL-66). Password hashes use versioned scrypt encoding.
 CREATE TABLE password_credentials (
   student_id       uuid        PRIMARY KEY REFERENCES students (id) ON DELETE CASCADE,
   email_normalized text        NOT NULL UNIQUE

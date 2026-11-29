@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AuthPage } from './features/auth/AuthPage';
-import { AssignmentsRoute, useHash } from './features/assignments/AssignmentsRoute';
+import { AssignmentsRoute } from './features/assignments/AssignmentsRoute';
 import { AvailabilityPage } from './features/availability/AvailabilityPage';
 import { StartByPage } from './features/start-by/StartByPage';
 import { RemainingHoursPage } from './features/remaining-hours/RemainingHoursPage';
@@ -23,8 +23,30 @@ function decodeRoutePart(value: string): string {
   }
 }
 
+// Marks the navigation link of the current page (first match only) with aria-current="page".
+function useCurrentNavLink(hash: string) {
+  useEffect(() => {
+    const page = hash === '' || hash === '#' || hash === '#/' || hash.startsWith('#/allocation/')
+      ? '#/assignments'
+      : hash.split('/').slice(0, 2).join('/');
+    let marked = false;
+    document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Primary navigation"] a').forEach((link) => {
+      const isCurrent = !marked && link.getAttribute('href') === page;
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'page');
+        // On phones the tab bar scrolls sideways: keep the current tab in view.
+        link.parentElement?.parentElement?.scrollTo?.({ left: link.offsetLeft - 16 });
+        marked = true;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }, [hash]);
+}
+
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash);
+  useCurrentNavLink(hash);
   const [student, setStudent] = useState<AuthStudent | null>(null);
   const [sessionState, setSessionState] = useState<SessionState>('loading');
   const [sessionError, setSessionError] = useState('');
@@ -78,7 +100,7 @@ export function App() {
   }
 
   const isCurrentPage = (href: string) => href === '#/assignments'
-    ? hash.startsWith('#/assignments') || hash.startsWith('#/allocation/')
+    ? hash === '' || hash === '#' || hash === '#/' || hash.startsWith('#/assignments') || hash.startsWith('#/allocation/')
     : hash === href;
   const knownPage = hash === '' || hash === '#' || hash === '#/' || hash === '#/assignments' ||
     /^#\/assignments\/[^/]+$/.test(hash) || hash === '#/availability' || hash === '#/courses' ||

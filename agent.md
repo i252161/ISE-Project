@@ -489,7 +489,7 @@ Do not implement an open item as a settled rule merely because it appears in an 
 
 ## 12. Approved D4 scope: deferred slices must not be built
 
-Recorded on 27 November 2026 (decision-log.md DL-19, DL-20, DL-27, DL-28, DL-35, DL-54; plan.md §6). Password-backed local planner accounts were explicitly added on 29 November 2026 by DL-60/ADR-007.
+Recorded on 27 November 2026 (decision-log.md DL-19, DL-20, DL-27, DL-28, DL-35, DL-54; plan.md §6). Password-backed local planner accounts were explicitly added on 29 November 2026 by DL-66/ADR-007.
 
 - Build only the committed slices in plan.md: S-01, S-02, S-03, S-04, S-07, S-08, S-09, S-10, S-14, S-15, S-16. Build the reserve S-19 only when the team starts it.
 - **Do not build** the deferred slices S-05, S-06, S-11, S-12, S-13, S-17 and S-18. That means:
@@ -508,9 +508,9 @@ Recorded on 27 November 2026 (decision-log.md DL-19, DL-20, DL-27, DL-28, DL-35,
   | DL-30, DL-46: the local `npm run check:boundaries` must pass before every merge | The "CI" wording in ADR-001, architecture.md §6.2, and §4.2 and §4.5. The allow-list, default-deny, intra-module and fail-on-forbidden rules in §4 still apply. |
   | DL-19, this section: deferred slices are not built | §3.1, as described above |
   | DL-35: no AI estimation; effort entered manually; no data sent externally | DL-13; ADR-003 Decision 6; ADR-006 Decision 7; the Gemini parts of §5.1 and §7 |
-  | DL-60: local password-backed planner accounts, with the demo as an explicit option | ADR-006 Decision 1 and its no-password rationale |
+  | DL-66: local password-backed planner accounts, with the demo as an explicit option | ADR-006 Decision 1 and its no-password rationale |
 - The demo Student session (DL-27) and the sample-data script (DL-28) are approved temporary measures. Do not replace them with Google sign-in or Classroom import without a new team decision.
-- Password account behavior, its security limits, and the remaining group review are recorded in ADR-007/DL-60. Google OAuth and email-based recovery are not implemented.
+- Password account behavior, its security limits, and the remaining group review are recorded in ADR-007/DL-66. Google OAuth and email-based recovery are not implemented.
 - Building any deferred behaviour requires a new decision-log entry and explicit human approval.
 
 ---
