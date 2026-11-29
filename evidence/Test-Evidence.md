@@ -174,7 +174,6 @@
 | S-15 / architecture | regression | `npm run check:boundaries` after latest-main fast-forward | No dependency violations | No dependency violations found (65 modules, 151 dependencies cruised). Codex on Subhan's Windows machine, 2026-11-29; reviewer has not re-run. | Pass |
 | S-15 / server build | regression | `npm run build` in `server/` after latest-main fast-forward | TypeScript compilation succeeds | `tsc` exited 0. Codex on Subhan's Windows machine, 2026-11-29; reviewer has not re-run. | Pass |
 | S-15 / client build | regression | `npm run build` in `client/` after latest-main fast-forward | Client type-check and production build succeed | `tsc --noEmit` passed; Vite transformed 28 modules; production build succeeded. Codex on Subhan's Windows machine, 2026-11-29; reviewer has not re-run. | Pass |
-slice/S-09-balance
 | S-09 / FR-08, R3-A | Functional | All three conditions true (rules.test.ts: "R3-A all three conditions true gives a possible imbalance notice") | Possible-imbalance notice for the course | Automated test passed | Pass |
 | S-09 / FR-08, R3-A | Negative | Upcoming-assignment condition fails; course has recent activity; no other course has activity (three tests in rules.test.ts) | No notice in each case | Automated tests passed | Pass |
 | S-09 / FR-08, R3-A | Functional | Worked example, Math / Physics / English cards (rules.test.ts: "worked example returns only Math") | Only Math gets a notice | Automated test passed | Pass |
@@ -207,4 +206,3 @@ slice/S-09-balance
 | S-10 / final boundary check | regression | `npm run check:boundaries` after fixing the test-only import | No dependency violations | `✔ no dependency violations found (69 modules, 168 dependencies cruised)`. Codex on Subhan's Windows machine, 2026-11-29; reviewer has not re-run. | Pass |
 | S-10 / server build | regression | Final `npm run build` in `server/` | TypeScript compilation succeeds | `tsc` exited 0. Codex on Subhan's Windows machine, 2026-11-29; reviewer has not re-run. | Pass |
 | S-10 / client build | regression | `npm run build` in `client/` | Client type-check and production build succeed | `tsc --noEmit` passed; Vite transformed 30 modules; production build succeeded (360 ms). Codex on Subhan's Windows machine, 2026-11-29; reviewer has not re-run. | Pass |
-main

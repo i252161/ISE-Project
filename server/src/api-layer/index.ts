@@ -7,13 +7,11 @@ import { registerCourseRatingRoutes } from './ratings/routes'; // [S-02] Course 
 import { registerStartByRoutes } from './start-by/routes';
 import { registerRemainingHoursRoutes } from './remaining-hours/routes';
 import { registerSubtaskRoutes } from './subtasks/routes';
- slice/S-04-allocation
 import { registerAllocationRoutes } from './allocation/routes';
 
 import { registerBalanceWarningRoutes } from './balance-warnings/routes';
 import { registerStudyTimerRoutes } from './study-timer/routes'; // [S-15] study timer routes
 import { registerManualDeadlineRoutes } from './manual-deadline/routes'; // [S-10] manual deadline routes
- main
 
 // The API Layer reaches the Data Access Layer only through `sessions` (agent.md §4.3, DL-44).
 type SessionPrincipal = NonNullable<Awaited<ReturnType<typeof sessions.validate>>>;
