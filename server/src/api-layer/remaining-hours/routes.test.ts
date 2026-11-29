@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { closePool, getPool, sessions } from '../../data-access/index';
 import { buildApp } from '../index';
 
 function sidFrom(setCookie: string | string[] | undefined): string {
@@ -22,6 +23,7 @@ describe('S-07 API: POST /api/assignments/:id/remaining-hours', () => {
 
   afterAll(async () => {
     await app.close();
+    await closePool();
   });
 
   it('returns 401 with no session', async () => {
@@ -109,35 +111,38 @@ describe('S-07 API: POST /api/assignments/:id/remaining-hours', () => {
   });
 
   it('returns the saved report and planning result on success', async () => {
-    // First get the demo student's first assignment from planning
-    const planRes = await app.inject({
-      method: 'GET',
-      url: '/api/planning',
-      headers: { cookie: `sid=${sid}` }
-    });
-    expect(planRes.statusCode).toBe(200);
-    const plan = planRes.json();
-
-    // Find an assignment that is eligible for a report (not completed/no_deadline)
-    const eligible = (plan.assignments as Array<{ assignmentId: string; state: string }>)
-      .find((a) => a.state !== 'completed' && a.state !== 'no_deadline');
-
-    if (!eligible) {
-      // No eligible assignment in sample data; just confirm 404 path works
-      return;
-    }
+    // Use a Student of this test's own. Writing a report on the shared demo Student would set
+    // last_activity_at to the real "now", which is older than the fixed sample date
+    // (SAMPLE_DATA_TODAY), and break S-09's sample-demo test when it runs after this file.
+    const pool = getPool();
+    const student = await pool.query<{ id: string }>(
+      "INSERT INTO students (display_name, time_zone, is_sample) VALUES ('S-07 route test', 'Asia/Karachi', false) RETURNING id"
+    );
+    const studentId = student.rows[0]!.id;
+    const course = await pool.query<{ id: string }>(
+      "INSERT INTO courses (student_id, name) VALUES ($1, 'S-07 route test course') RETURNING id",
+      [studentId]
+    );
+    const assignment = await pool.query<{ id: string }>(
+      `INSERT INTO assignments (student_id, course_id, title, official_deadline, effort_hours, effort_updated_at, is_sample)
+       VALUES ($1, $2, 'S-07 route test assignment', (now() + interval '10 days')::date, 4, now(), false)
+       RETURNING id`,
+      [studentId, course.rows[0]!.id]
+    );
+    const assignmentId = assignment.rows[0]!.id;
+    const ownSid = (await sessions.issue(studentId)).sessionId;
 
     const res = await app.inject({
       method: 'POST',
-      url: `/api/assignments/${eligible.assignmentId}/remaining-hours`,
-      headers: { cookie: `sid=${sid}` },
+      url: `/api/assignments/${assignmentId}/remaining-hours`,
+      headers: { cookie: `sid=${ownSid}` },
       payload: { remainingHours: 2 }
     });
 
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(typeof body.id).toBe('string');
-    expect(body.assignmentId).toBe(eligible.assignmentId);
+    expect(body.assignmentId).toBe(assignmentId);
     expect(body.remainingHours).toBe(2);
     expect(typeof body.reportedAt).toBe('string');
     expect(body.planning).toBeDefined();
