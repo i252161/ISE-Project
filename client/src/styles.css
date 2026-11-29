@@ -4,7 +4,9 @@
  */
 :root {
   color-scheme: light;
-  --color-page: #f5f7fa;
+  --color-page: #e9eef5;
+  --color-bar: #1e293b;
+  --color-bar-accent: #60a5fa;
   --color-surface: #ffffff;
   --color-surface-muted: #f1f4f8;
   --color-text: #172033;
@@ -57,6 +59,86 @@ main {
   margin: 0 auto;
   padding: var(--space-5) var(--space-4) var(--space-7);
   color: var(--color-text);
+}
+
+/*
+ * App bar: a full-width deep navy band (the app's theme colour, #1e293b) holding the
+ * title and the page tabs. It gives the planner one recognisable frame; the pages below
+ * sit as white panels on a tinted background, so the screen is not white on white.
+ */
+.app-bar {
+  margin: calc(-1 * var(--space-5)) 0 var(--space-6);
+  padding-top: var(--space-4);
+  background: var(--color-bar);
+  color: #ffffff;
+  box-shadow: 0 0 0 100vmax var(--color-bar);
+  clip-path: inset(0 -100vmax);
+}
+
+.app-bar nav {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.app-bar nav a {
+  color: #cbd5e1;
+}
+
+.app-bar nav a:hover {
+  color: #ffffff;
+  border-bottom-color: #64748b;
+}
+
+.app-bar nav a[aria-current='page'] {
+  color: #ffffff;
+  border-bottom-color: var(--color-bar-accent);
+}
+
+.app-bar a:focus-visible {
+  outline-color: var(--color-bar-accent);
+}
+
+/* Each page is one white panel on the tinted background. */
+main > section {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+}
+
+/* Status badges: text plus colour, never colour alone. */
+.status-badge {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-not_started {
+  background: #fdecea;
+  color: #9b1c1c;
+}
+
+.status-already_started {
+  background: #fff4d6;
+  color: #7a4b00;
+}
+
+.status-finished {
+  background: #e3f4ea;
+  color: #0b5d34;
+}
+
+/* Finished work steps back so the open assignments stand out (order is unchanged). */
+tr[data-status='finished'] td {
+  color: var(--color-muted);
+}
+
+tr[data-status='finished'] a {
+  color: #4d6a99;
 }
 
 /* App header: title and the sample-data notice on one line. */
@@ -301,7 +383,16 @@ dl {
 
 @media (max-width: 480px) {
   main {
-    padding-top: var(--space-4);
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+
+  .app-bar {
+    margin-top: calc(-1 * var(--space-4));
+    margin-bottom: var(--space-4);
+  }
+
+  main > section {
+    padding: var(--space-3);
   }
 
   .app-header h1 {

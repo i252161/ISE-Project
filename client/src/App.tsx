@@ -18,6 +18,8 @@ function useCurrentNavLink(hash: string) {
       const isCurrent = !marked && link.getAttribute('href') === page;
       if (isCurrent) {
         link.setAttribute('aria-current', 'page');
+        // On phones the tab bar scrolls sideways: keep the current tab in view.
+        link.parentElement?.parentElement?.scrollTo?.({ left: link.offsetLeft - 16 });
         marked = true;
       } else {
         link.removeAttribute('aria-current');
@@ -31,6 +33,7 @@ export function App() {
   useCurrentNavLink(hash);
   return (
     <main>
+      <div className="app-bar">
       <header className="app-header">
         <h1>AI Academic Deadline Planner</h1>
         <p className="sample-notice">Sample data</p>
@@ -55,6 +58,7 @@ export function App() {
           {/* [S-19] Recurring weekly availability baseline */}
         </ul>
       </nav>
+      </div>
       {/* --- Pages (one line per page). Each page shows itself only for its own #/<page> hash (DL-59). --- */}
       <AssignmentsRoute />{/* [E-05] #/assignments and #/assignments/<id> */}
       {hash === '#/availability' ? <AvailabilityPage /> : null}{/* [S-01] Availability page (#/availability) */}

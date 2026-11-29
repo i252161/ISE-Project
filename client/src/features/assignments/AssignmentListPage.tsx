@@ -49,7 +49,7 @@ export function AssignmentListPage() {
             </thead>
             <tbody>
               {items.map((a) => (
-                <tr key={a.id}>
+                <tr key={a.id} data-status={a.status}>
                   <td style={cell}>
                     <a href={`#/assignments/${a.id}`}>{a.title}</a>
                   </td>
@@ -64,7 +64,9 @@ export function AssignmentListPage() {
                       </>
                     )}
                   </td>
-                  <td style={cell}>{STATUS_LABEL[a.status]}</td>
+                  <td style={cell}>
+                    <span className={`status-badge status-${a.status}`}>{STATUS_LABEL[a.status]}</span>
+                  </td>
                   <td style={cell}>{SUBMISSION_LABEL[a.submissionStatus]}</td>
                   <td style={cell}>
                     {a.subtaskTotal > 0 ? `${a.subtaskCompleted} of ${a.subtaskTotal}` : '—'}
