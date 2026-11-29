@@ -1,22 +1,24 @@
 /*
- * Global look of the planner. Semantic tokens only: components should use these roles,
- * not raw colours. One accent (blue), neutral greys, status colours reserved for status.
+ * Global look of the planner: a study desk. Warm paper page, white sheets for content,
+ * deep ink-green frame and actions, one amber highlight (the "now" colour) for the current tab.
+ * Semantic tokens only: components use these roles, not raw colours. Status colours are for status.
  */
 :root {
   color-scheme: light;
-  --color-page: #e9eef5;
-  --color-bar: #1e293b;
-  --color-bar-accent: #60a5fa;
+  --color-page: #f3efe6; /* warm paper */
+  --color-bar: #13302d; /* deep ink green */
+  --color-bar-text: #cfe0dc;
+  --color-bar-accent: #f2b544; /* amber highlight */
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f4f8;
-  --color-text: #172033;
-  --color-muted: #4b5a6e; /* about 7:1 on white */
-  --color-border: #d5dce6;
-  --color-border-strong: #8492a6; /* 3:1 for input borders */
-  --color-primary: #174ea6;
-  --color-primary-hover: #123f88;
-  --color-primary-soft: #e8effa;
-  --color-focus: #174ea6;
+  --color-surface-muted: #f8f5ee;
+  --color-text: #1b2422;
+  --color-muted: #55615d; /* about 6:1 on white */
+  --color-border: #e2dccf;
+  --color-border-strong: #858e89; /* 3:1 for input borders */
+  --color-primary: #0f6b63; /* white text on it about 6:1 */
+  --color-primary-hover: #0b524c;
+  --color-primary-soft: #e7f2ef;
+  --color-focus: #0f6b63;
   --color-danger: #b42318;
   --color-success: #067647;
 
@@ -81,12 +83,12 @@ main {
 }
 
 .app-bar nav a {
-  color: #cbd5e1;
+  color: var(--color-bar-text);
 }
 
 .app-bar nav a:hover {
   color: #ffffff;
-  border-bottom-color: #64748b;
+  border-bottom-color: #5d7d77;
 }
 
 .app-bar nav a[aria-current='page'] {
@@ -104,7 +106,7 @@ main > section {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+  box-shadow: 0 1px 2px rgb(40 32 16 / 7%);
 }
 
 /* Status badges: text plus colour, never colour alone. */
@@ -138,7 +140,7 @@ tr[data-status='finished'] td {
 }
 
 tr[data-status='finished'] a {
-  color: #4d6a99;
+  color: #4f7f79;
 }
 
 /* App header: title and the sample-data notice on one line. */
