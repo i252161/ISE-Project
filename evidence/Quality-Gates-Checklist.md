@@ -261,7 +261,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Only Data Access touches PostgreSQL | ☑ | PR #23 diff | API Layer uses Planning Core; student scoping checked in slice tests |
 | 3 | Design changes recorded | ☑ | decision-log.md DL-51 | DL-51 is followed where it differs from API contract §6 |
 | 4 | Previously accepted slices re-checked | ☑ | PR #23 full suite | 127/127 passed, including merged S-03 and S-07 tests |
-| 4 | Merged and runs from a clean start | ☐ | PR #23 | Still in review; not merged |
+| 4 | Merged and runs from a clean start | ☑ | PR #23 (merged, merge commit `1e74b23`); Test-Evidence.md rows "Fresh main" | Run by Rehan on `origin/main` at `50a036d` (includes PR #23), 2026-11-29, Windows, existing clone checked out with `git checkout --detach origin/main`: server tests 21 files, 182 tests passed (each test run starts a new empty PostgreSQL database and applies every migration); `check:boundaries` no violations (84 modules, 221 dependencies); client build succeeded (35 modules). No new migration was needed here. Not a new clone and the dev database was not recreated. |
 
 ## Record: S-02 Rate confidence per course
 
@@ -282,7 +282,7 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Only Data Access touches PostgreSQL | ☑ | PR #29 diff | Student-scoped queries; API Layer imports only sessions from Data Access |
 | 3 | Design changes recorded | ☑ | decision-log.md DL-41 | No design change |
 | 4 | Previously accepted slices re-checked | ☑ | PR #29 full suite | 143/143 passed, including S-03 and S-07 |
-| 4 | Merged and runs from a clean start | ☐ | PR #29 | Still in review; not merged |
+| 4 | Merged and runs from a clean start | ☑ | PR #29 (merged, merge commit `00448d8`); Test-Evidence.md rows "Fresh main" | Run by Rehan on `origin/main` at `50a036d` (includes PR #29), 2026-11-29, Windows, existing clone checked out with `git checkout --detach origin/main`: server tests 21 files, 182 tests passed (each test run starts a new empty PostgreSQL database and applies every migration); `check:boundaries` no violations (84 modules, 221 dependencies); client build succeeded (35 modules). No new migration was needed here. Not a new clone and the dev database was not recreated. |
 
 ## Record: S-09 Course-balance and start-by warnings
 
@@ -303,4 +303,4 @@ Gate 3 command output (run by Rehan, 2026-11-28, Windows):
 | 3 | Only the Data Access Layer touches PostgreSQL | ☑ | `data-access/balance-warnings/queries.ts` | Boundary check clean |
 | 3 | Any design change recorded in the ADR or decision log | ☐ | | Five S-09 decisions are in the Workflow log; tell Subhan if they should go into decision-log.md |
 | 4 | Previously accepted slices re-checked | ☑ | Test-Evidence S-09 regression row | Full suite 146 passed |
-| 4 | Merged and runs from a clean start (migrations apply) | ☐ | | Not merged yet |
+| 4 | Merged and runs from a clean start (migrations apply) | ☑ | PR #33 (merged, merge commit `d6e7815`); Test-Evidence.md rows "Fresh main" | Run by Rehan on `origin/main` at `50a036d` (includes PR #33), 2026-11-29, Windows, existing clone checked out with `git checkout --detach origin/main`: server tests 21 files, 182 tests passed (each test run starts a new empty PostgreSQL database and applies every migration); `check:boundaries` no violations (84 modules, 221 dependencies); client build succeeded (35 modules). No new migration was needed here. Not a new clone and the dev database was not recreated. |
