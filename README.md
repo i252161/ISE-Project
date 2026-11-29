@@ -1,18 +1,72 @@
-# ISE-Project
-Software solution built using a disciplined AI-Native, vertical-slice workflow. Includes approved context (PRD, architecture, ADRs, AGENTS.md), versioned plan.md history, quality-gated test logs, CCP analysis, and contribution records.
+# AI Academic Deadline Planner (ISE-Project)
 
-## Start, test, check
+A web app (PWA) that helps a student see when to start each assignment, based on the hours they can study each day. It is built with a disciplined AI-Native, vertical-slice workflow (FAST-NUCES, Deliverable 4). The repository also holds the approved context (PRD, architecture, ADRs, agent.md), the versioned plans (`plans/`), the decision log, and the evidence files (`evidence/`).
 
-- **Install dependencies (once):**
-  - `npm --prefix server install`
-  - `npm --prefix client install`
-- **Start the embedded PostgreSQL database (terminal 1):**
-  - `npm --prefix server run dev:db`
-- **Start the backend server (terminal 2):**
-  - `npm --prefix server run dev`
-- **Start the PWA client (terminal 3):**
-  - `npm --prefix client run dev`
-- **Run server tests (uses an isolated embedded PostgreSQL instance):**
-  - `npm --prefix server test`
-- **Check module boundaries:**
-  - `npm --prefix server run check:boundaries`
+## What you need
+
+- Node.js and npm (tested on Windows 11 with Node 24.x) and Git.
+- **No Docker.** The database is PostgreSQL started by the npm package `embedded-postgres`.
+- **Do not run any of the commands as Administrator.** PostgreSQL refuses to start with administrator rights ("Execution of PostgreSQL by a user with administrative permissions is not permitted"). Use a normal Command Prompt or terminal.
+- On Windows, if PowerShell blocks `npm`, use Command Prompt.
+
+## Start the app
+
+Open three terminals in the repository root. Use `--prefix`; never run `npm install` in the root.
+
+1. **Install (once):**
+   - `npm --prefix server install`
+   - `npm --prefix client install`
+2. **Terminal 1, the database:** `npm --prefix server run dev:db`
+   Wait until it says it is ready to accept connections. It listens on port 5432. The data is kept in `server/.pgdata/dev` (not in Git).
+3. **Load the sample data (once, and again after midnight):** `npm --prefix server run seed:sample`
+   This needs the database from step 2 to be running. It can be run again safely.
+4. **Terminal 2, the server:** `npm --prefix server run dev`
+   This builds the server with `tsc` and runs `node dist/main.js` on port 3000. It does not watch for changes: stop it with Ctrl+C and start it again after you change code or switch branch.
+5. **Terminal 3, the client:** `npm --prefix client run dev`
+   Open http://localhost:5173 in Chrome. The app opens a demo session by itself (the "Demo Student"); there is no login.
+
+## Test and check
+
+- **Server tests:** `npm --prefix server test`. Each run starts its own empty, throwaway embedded PostgreSQL, so you do not need `dev:db` for the tests. Lines starting with `ERROR:` in the output are PostgreSQL rejecting bad rows on purpose in the negative tests. On some machines Vitest does not exit by itself after its summary; press Ctrl+C.
+- **Module boundaries:** `npm --prefix server run check:boundaries` (dependency-cruiser; a warning about a global install is not a violation).
+- **Client build:** `npm --prefix client run build`
+
+Last full run on `main` (Rehan, Windows, 2026-11-29, commit `50a036d`): server tests 21 files, 182 passed; boundaries no violations (84 modules, 221 dependencies); client build succeeded (35 modules). Details: `evidence/Test-Evidence.md`.
+
+## Sample data
+
+The sample data (5 courses, 56 assignments, availability, ratings, reports, subtasks) is marked "Sample data" in the app. Its dates follow today's date, so **run `npm --prefix server run seed:sample` again after midnight**. With the default sample availability (4 hours a day) many assignments show "short by ... h" instead of a start-by date, and no balance warning appears. Enter more hours on the Availability page (for example 12 hours a day) to see start-by dates and warnings.
+
+## How the code is organised
+
+A modular monolith: 11 backend modules in `server/src/` (api-layer, planning-core, sync-engine, classroom-adapter, calendar-adapter, ai-adapter, notification-scheduler, credential-handling, data-access, push-gateway, oauth-client), each with one public `index.ts`. Only `data-access` uses PostgreSQL. The API Layer imports Planning Core (and only `sessions` from data-access); Planning Core imports data-access only. The rules are enforced by `npm --prefix server run check:boundaries`. Each feature ("slice") lives in its own folder under `server/src/<module>/<slice>/` and `client/src/features/<slice>/`. The client is React with Vite. API rules are in `docs/design/api-contract.md`.
+
+## What is built on `main` (as of 2026-11-29)
+
+Merged on `main`:
+
+- Setup: E-01 walking skeleton, E-02 demo session, E-03 design artefacts and database migration, E-04 sample data, E-05 assignment list and detail screens.
+- S-01 daily study availability, S-02 course ratings, S-03 start-by dates, S-04 shortage suggestions and adjustable allocation, S-07 remaining-hours reports, S-09 course-balance and start-by warnings, S-10 student-entered deadlines, S-14 subtasks, S-15 study timer.
+
+How each was checked is in `evidence/` (`Workflow-Evidence-Log.md`, `Test-Evidence.md`, `Quality-Gates-Checklist.md`). Slices that are merged but whose screens were not tried by hand are marked "not yet verified" there.
+
+**Not built:** S-08 (status controls: Not Started, Already Started, Finished, Submitted), S-16 (search and filter) and every other slice in `plan.md` that is not listed above. Google Classroom and Calendar sync, push notifications and AI features are not part of this build.
+
+## Known limits
+
+- S-09: the "confirmed Not Started" warning (FR-08-AC5) is covered by automated tests with a fixture flag only, because S-08 is not built; it cannot appear on real data.
+- NFR-01 (list and start-by in under 3 seconds for up to 50 assignments) was measured on the Vite dev server with 56 sample assignments: slowest page load 585 ms. NFR-04 (7 days of availability and ratings in under 5 minutes, unaided) had one valid unaided run of 1 min 15 s; a small sample. NFR-02 and NFR-03 were not measured.
+- The wireframe team review (`docs/design/wireframes.md` section 13) has not been held.
+- Some decisions are still to be written into `decision-log.md` (see `evidence/Quality-Gates-Checklist.md`).
+
+## Troubleshooting
+
+- **`dev:db` says `.pgdata/dev` exists but is not empty** and no postgres is running: delete the dev data folder with `rmdir /s /q server\.pgdata\dev`, then start `dev:db` again (this removes dev data only; run `seed:sample` afterwards). "lock file postmaster.pid already exists" means it is already running.
+- **`seed:sample` says ECONNREFUSED 127.0.0.1:5432:** `dev:db` is not running.
+- **Port 3000 already in use (EADDRINUSE):** `netstat -ano | findstr :3000`, then `taskkill /PID <number> /F`.
+- **Blank page or "slice is not defined":** stray merge lines (`slice/...`, `main`, `<<<<<<<`) left in a source file such as `client/src/App.tsx`. Remove them; the build and the tests are the reliable check.
+- **After switching branch:** restart the server (`npm --prefix server run dev`), because it does not watch for changes.
+
+## Documents
+
+`PRD.md`, `architecture.md`, `ADR-001` to `ADR-006`, `agent.md`, `plan.md` and `plans/`, `decision-log.md`, `slices/` (one card per slice), `docs/design/` (data model, API contract, wireframes), `evidence/` (workflow log, test evidence, quality gates, contribution log).
