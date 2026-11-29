@@ -12,10 +12,7 @@ export interface SeedSampleOptions {
 export interface SeedSampleResult {
   studentId: string;
   today: string;
-  counts: Record<
-    'courses' | 'ratings' | 'assignments' | 'availability' | 'reports' | 'subtasks' | 'timerSessions' | 'overrides',
-    number
-  >;
+  counts: Record<'courses' | 'ratings' | 'assignments' | 'availability' | 'reports', number>;
 }
 
 // Same idea as the migration lock: two reloads of one Student never interleave.
@@ -86,10 +83,7 @@ export async function seedSampleData(pool: Pool, options: SeedSampleOptions = {}
       ratings: data.ratings.length,
       assignments: data.assignments.length,
       availability: data.availability.length,
-      reports: data.reports.length,
-      subtasks: data.subtasks.length,
-      timerSessions: data.timerSessions.length,
-      overrides: data.overrides.length
+      reports: data.reports.length
     }
   };
 }
@@ -140,31 +134,5 @@ async function insertAll(client: PoolClient, data: SampleDataset): Promise<void>
      SELECT x.id, x."assignmentId", x."remainingHours", x."reportedAt", x."reportedAt"
        FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "assignmentId" uuid, "remainingHours" numeric, "reportedAt" timestamptz)`,
     [JSON.stringify(data.reports)]
-  );
-
-  await client.query(
-    `INSERT INTO subtasks (id, assignment_id, title, is_completed, position)
-     SELECT x.id, x."assignmentId", x.title, x."isCompleted", x.position
-       FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "assignmentId" uuid, title text, "isCompleted" boolean, position integer)`,
-    [JSON.stringify(data.subtasks)]
-  );
-
-  await client.query(
-    `INSERT INTO study_timer_sessions (
-       id, student_id, assignment_id, state, started_at, paused_seconds, ended_at, duration_seconds
-     )
-     SELECT x.id, $2, x."assignmentId", 'stopped', x."startedAt", x."pausedSeconds", x."endedAt", x."durationSeconds"
-       FROM jsonb_to_recordset($1::jsonb) AS x(
-         id uuid, "assignmentId" uuid, "startedAt" timestamptz, "pausedSeconds" integer,
-         "endedAt" timestamptz, "durationSeconds" integer
-       )`,
-    [JSON.stringify(data.timerSessions), sid]
-  );
-
-  await client.query(
-    `INSERT INTO allocation_overrides (id, assignment_id, study_date, hours)
-     SELECT x.id, x."assignmentId", x."studyDate", x.hours
-       FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, "assignmentId" uuid, "studyDate" date, hours numeric)`,
-    [JSON.stringify(data.overrides)]
   );
 }
