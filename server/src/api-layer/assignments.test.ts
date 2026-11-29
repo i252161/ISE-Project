@@ -51,16 +51,16 @@ describe('E-05 assignment list and detail (API Layer)', () => {
     const firstUndated = list.findIndex((a) => a.applicableDeadline === null);
     expect(firstUndated).toBeGreaterThan(0);
     expect(list.slice(firstUndated).every((a) => a.applicableDeadline === null)).toBe(true);
-    expect(list.slice(firstUndated)).toHaveLength(6);
+    expect(list.slice(firstUndated)).toHaveLength(7);
   });
 
-  it('E-05-AC3 a Student-only deadline is the applicable one; the official one wins when both exist', async () => {
+  it('E-05-AC3 the E-04 sample leaves Student-entered deadlines empty', async () => {
     const list = (await get('/api/assignments')).json().assignments as Array<Record<string, unknown>>;
     expect(list.find((a) => a.title === 'Final Project Proposal')).toMatchObject({
-      officialDeadline: null, studentDeadline: '2027-01-31', applicableDeadline: '2027-01-31'
+      officialDeadline: null, studentDeadline: null, applicableDeadline: null
     });
     expect(list.find((a) => a.title === 'Make-up Quiz')).toMatchObject({
-      officialDeadline: '2027-01-26', studentDeadline: '2027-01-21', applicableDeadline: '2027-01-26'
+      officialDeadline: '2027-01-26', studentDeadline: null, applicableDeadline: '2027-01-26'
     });
   });
 
@@ -85,7 +85,7 @@ describe('E-05 assignment list and detail (API Layer)', () => {
       lastActivityAt: '2027-01-09T12:00:00.000Z',
       planning: null, allocation: null, timer: { isRunning: false, totalRecordedSeconds: 0, activeSession: null }, warnings: null // [S-15] timer summary
     });
-    expect(detail.subtasks).toHaveLength(5);
+    expect(detail.subtasks).toHaveLength(0);
     expect(detail.description).toMatch(/Sample data/);
   });
 

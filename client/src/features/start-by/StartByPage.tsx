@@ -58,7 +58,7 @@ function formatResultLabel(item: AssignmentPlanningItem): string {
   }
 }
 
-export function StartByPage({ assignmentId }: { assignmentId?: string } = {}) {
+export function StartByPage({ assignmentId, onSaved }: { assignmentId?: string; onSaved?: () => void } = {}) {
   const [plan, setPlan] = useState<StudentPlanResponse | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -125,6 +125,7 @@ export function StartByPage({ assignmentId }: { assignmentId?: string } = {}) {
       }
 
       await loadPlan();
+      onSaved?.();
     } finally {
       setSavingId(null);
     }
@@ -233,6 +234,6 @@ export function StartByPage({ assignmentId }: { assignmentId?: string } = {}) {
   );
 }
 
-export function StartByAssignmentSlot({ assignmentId }: { assignmentId: string }) {
-  return <StartByPage assignmentId={assignmentId} />;
+export function StartByAssignmentSlot({ assignmentId, onSaved }: { assignmentId: string; onSaved?: () => void }) {
+  return <StartByPage assignmentId={assignmentId} onSaved={onSaved} />;
 }

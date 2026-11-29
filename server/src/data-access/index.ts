@@ -82,3 +82,8 @@ export type { TimerSessionRecord, TimerState } from './study-timer/queries';
 import { createManualDeadlineQueries } from './manual-deadline/queries';
 export const manualDeadlineQueries = createManualDeadlineQueries(() => getPool());
 export type { ManualDeadlineCurrent, ManualDeadlineUpdateResult } from './manual-deadline/queries';
+
+// [S-08] Assignment status queries (E-01 had no S-08 Data Access Layer slot).
+import { createStatusQueries } from './status/queries';
+export const statusQueries = createStatusQueries(() => getPool());
+export type { AssignmentStatus, StatusCurrent, StatusUpdateResult } from './status/queries';

@@ -2,7 +2,7 @@
 
 **Owner:** Ahmad · **Reviewer:** Ali (DL-56)
 
-**Tier:** Committed (DL-19) · **Status:** blocked: E-05 not built · **Plan:** plan.md v03 §7
+**Tier:** Committed (DL-19) · **Status:** built on `slice/S-08-status`; review by Ali pending · **Plan:** plan.md v03 §7
 
 ## What the Student can do
 - Mark an assignment **"Already Started"** or **"Not Started"** (the latest choice wins).

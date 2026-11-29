@@ -15,11 +15,11 @@ import { createHash } from 'node:crypto';
  *  - S-02  5 courses; Programming Fundamentals is unrated.
  *  - S-03  deadlines in the past, today, the same day for several assignments, and up to 3 weeks
  *          ahead; effort entered, blank, and older/newer than the latest remaining-hours report.
- *  - S-04  allocation overrides, including one on an explicit-0 day (over-allocated).
  *  - S-07  remaining-hours history, including a report of 0.
  *  - S-08  every status and submission status, including status and submission that disagree.
  *  - S-09  Technical Writing has had no activity for 9 days, has work starting within 3 days,
  *          and the other courses had activity in the last 7 days (DL-34 worked example).
+ *  - S-04  allocation overrides, including one on an explicit-0 day (over-allocated).
  *  - S-10  undated assignments, one with only a Student deadline, one with both deadlines.
  *  - S-14  subtasks, some completed.
  *  - S-15  stopped timer sessions, one with a pause and one of 0 seconds.
@@ -96,7 +96,6 @@ export interface SampleOverride {
 export interface SampleDataset {
   studentId: string;
   today: string;
-  /** Last day (inclusive) that sample availability covers. The loader reloads only this window. */
   availabilityTo: string;
   courses: SampleCourse[];
   ratings: SampleRating[];
@@ -297,8 +296,6 @@ const SUBTASK_SPECS: Array<{ c: CourseKey; title: string; items: Array<[string, 
   { c: 'tw', title: 'Proposal Draft', items: [['Outline the problem', true], ['Write the budget section', false], ['Proofread', false]] }
 ];
 
-// Stopped study sessions (S-15). duration = (end - start) - paused, as the server computes it.
-// Only stopped sessions are seeded: a seeded running timer would keep running forever.
 const TIMER_SPECS: Array<{ c: CourseKey; title: string; ago: number; hour: number; running: number; paused: number }> = [
   { c: 'pf', title: 'Calculator Program', ago: 3, hour: 10, running: 1800, paused: 0 },
   { c: 'pf', title: 'Calculator Program', ago: 2, hour: 15, running: 2700, paused: 300 },
@@ -307,16 +304,13 @@ const TIMER_SPECS: Array<{ c: CourseKey; title: string; ago: number; hour: numbe
   { c: 'dm', title: 'Problem Set 4', ago: 1, hour: 20, running: 1200, paused: 120 }
 ];
 
-// Student overrides of the suggested allocation (S-04). `day` is days from today.
 const OVERRIDE_SPECS: Array<{ c: CourseKey; title: string; day: number; hours: number }> = [
   { c: 'dsa', title: 'Lab 3', day: 0, hours: 1.5 },
   { c: 'db', title: 'Lab 3', day: 3, hours: 1 },
-  // Day 1 has 0 available hours: the override is kept and the day is over-allocated (DL-51).
   { c: 'pf', title: 'Lab 3', day: 1, hours: 1 }
 ];
 
 // Availability for today and the next 13 days. null = no row = Unknown (not zero).
-// Day 1 is an explicit 0, which is different from the blank days.
 const AVAILABILITY_PATTERN: Array<number | null> = [2, 0, null, 1.5, 3, null, 2, 4, null, 2.5, 0, 3, null, 2];
 
 // ---------------------------------------------------------------------------
