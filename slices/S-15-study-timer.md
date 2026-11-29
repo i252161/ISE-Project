@@ -41,6 +41,7 @@ The foundation must be merged (E-01 to E-05).
 ## Files this slice may change (DL-55)
 - Only this slice's own folders: `server/src/<module>/<slice-name>/` and `client/src/features/<slice-name>/`.
 - Only this slice's marked line in each shared file: the API route list, the client navigation, Planning Core's `index.ts`, and its slot on the assignment detail page.
+- **Approved E-01 gap:** no S-15 Data Access Layer export slot was prepared. Add exactly one clearly marked `[S-15]` block at the end of `server/src/data-access/index.ts`; export only from this slice's own folder and do not change existing lines.
 - A new migration only if the E-03 contract is missing something, using this slice's reserved number, `0011` (`docs/design/data-model.md` §5). The foundation migration `0001` already creates every table, so most slices need no migration.
 - **Never** `package.json`, `server/.dependency-cruiser.cjs`, or another slice's folder.
 - Merge through a GitHub pull request approved by **Ahmad**, then squash and merge.

@@ -55,7 +55,7 @@ function formatStateLabel(item: AssignmentPlanningItem): string {
   }
 }
 
-export function RemainingHoursPage() {
+export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } = {}) {
   const [plan, setPlan] = useState<StudentPlanResponse | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -141,7 +141,8 @@ export function RemainingHoursPage() {
     return <p>Loading…</p>;
   }
 
-  const hasSampleData = plan.assignments.some((a) => a.isSample);
+  const assignments = assignmentId ? plan.assignments.filter((item) => item.assignmentId === assignmentId) : plan.assignments;
+  const hasSampleData = assignments.some((a) => a.isSample);
 
   return (
     <section aria-labelledby="remaining-hours-heading">
@@ -165,11 +166,11 @@ export function RemainingHoursPage() {
         Planning day: <strong>{plan.today}</strong> ({plan.timeZone})
       </p>
 
-      {plan.assignments.length === 0 ? (
-        <p>No assignments found.</p>
+      {assignments.length === 0 ? (
+        <p>{assignmentId ? "No planning result exists for this assignment." : "No assignments found."}</p>
       ) : (
         <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.75rem' }}>
-          {plan.assignments.map((item) => {
+          {assignments.map((item) => {
             const fieldError = errors[item.assignmentId];
             return (
               <li
@@ -249,4 +250,8 @@ export function RemainingHoursPage() {
       )}
     </section>
   );
+}
+
+export function RemainingHoursAssignmentSlot({ assignmentId }: { assignmentId: string }) {
+  return <RemainingHoursPage assignmentId={assignmentId} />;
 }
