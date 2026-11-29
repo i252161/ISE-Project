@@ -30,6 +30,12 @@ export interface R1BAvailabilityInput {
   hours: number;
 }
 
+export interface R1BAllocationOverrideInput {
+  assignmentId: string;
+  date: string;
+  hours: number;
+}
+
 export interface DailyAllocation {
   date: string;
   hours: number;
@@ -140,6 +146,7 @@ export function calculateR1BPlan(params: {
   today?: string;
   assignments: R1BAssignmentInput[];
   availability: R1BAvailabilityInput[];
+  overrides?: R1BAllocationOverrideInput[];
 }): StudentPlanResult {
   const today = params.today ?? getTodayInTimeZone(params.timeZone);
 
@@ -150,6 +157,15 @@ export function calculateR1BPlan(params: {
     }
   }
 
+  const overridesByAssignment = new Map<string, DailyAllocation[]>();
+  const overrideTotalsByDate = new Map<string, number>();
+  for (const override of params.overrides ?? []) {
+    if (override.date < today) continue;
+    const list = overridesByAssignment.get(override.assignmentId) ?? [];
+    list.push({ date: override.date, hours: override.hours });
+    overridesByAssignment.set(override.assignmentId, list);
+    overrideTotalsByDate.set(override.date, (overrideTotalsByDate.get(override.date) ?? 0) + toHalfHours(override.hours));
+  }
   const resultsById = new Map<string, AssignmentPlanningResult>();
   const participating: Array<{
     assignment: R1BAssignmentInput;
@@ -255,12 +271,26 @@ export function calculateR1BPlan(params: {
     return a.assignment.id < b.assignment.id ? -1 : a.assignment.id > b.assignment.id ? 1 : 0;
   });
 
+  // Reserve participating assignments' overrides before R1-B fills any calculated allocation.
+  // A day may become over-allocated after availability is lowered; preserve overrides and clamp free hours.
+  const deadlineById = new Map(participating.map((item) => [item.assignment.id, item.applicableDeadline]));
+  for (const date of overrideTotalsByDate.keys()) {
+    const participatingTotal = (params.overrides ?? []).reduce((sum, item) => {
+      const deadline = deadlineById.get(item.assignmentId);
+      return deadline && item.date === date && date < deadline && date >= today
+        ? sum + toHalfHours(item.hours)
+        : sum;
+    }, 0);
+    if (freeHalfHours.has(date)) freeHalfHours.set(date, Math.max(0, freeHalfHours.get(date)! - participatingTotal));
+  }
+
   for (const item of participating) {
     const { assignment, applicableDeadline, effectiveEffortHours } = item;
-    let remainingHalfHours = toHalfHours(effectiveEffortHours);
+    const assignmentOverrides = (overridesByAssignment.get(assignment.id) ?? []).filter((item) => item.date < applicableDeadline);
+    let remainingHalfHours = Math.max(0, toHalfHours(effectiveEffortHours) - assignmentOverrides.reduce((sum, item) => sum + toHalfHours(item.hours), 0));
     const unknownDatesDesc: string[] = [];
-    const allocatedDesc: DailyAllocation[] = [];
-    let earliestDay: string | null = null;
+    const allocatedDesc: DailyAllocation[] = [...assignmentOverrides];
+    let earliestDay: string | null = assignmentOverrides.map((item) => item.date).sort()[0] ?? null;
 
     for (let day = addDays(applicableDeadline, -1); day >= today; day = addDays(day, -1)) {
       if (!freeHalfHours.has(day)) {
@@ -279,7 +309,9 @@ export function calculateR1BPlan(params: {
     }
 
     const unknownDates = unknownDatesDesc.reverse();
-    const suggested = allocatedDesc.reverse();
+    const byDate = new Map<string, number>();
+    for (const allocation of allocatedDesc) byDate.set(allocation.date, (byDate.get(allocation.date) ?? 0) + allocation.hours);
+    const suggested = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, hours]) => ({ date, hours }));
 
     const base: Omit<
       AssignmentPlanningResult,
