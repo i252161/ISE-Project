@@ -24,7 +24,7 @@ There is no Google sign-in in D4. Instead, one seeded demo Student is given a **
 - `decision-log.md`: DL-27, DL-44.
 
 ## Rules for the agent
-- No Google OAuth and no passwords (agent.md §12).
+- No Google OAuth is used by the demo session. D4 password-backed accounts are a separate, explicitly approved flow in ADR-007 / DL-60; the demo remains an explicit entry option.
 - Use only migration `0014` (`docs/design/data-model.md` §5).
 - Do not edit `server/.dependency-cruiser.cjs`.
 

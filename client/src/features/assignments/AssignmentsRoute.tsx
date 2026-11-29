@@ -20,7 +20,13 @@ export function useHash(): string {
 export function AssignmentsRoute() {
   const hash = useHash();
   const detail = /^#\/assignments\/([^/]+)$/.exec(hash);
-  if (detail) return <AssignmentDetailPage id={decodeURIComponent(detail[1]!)} />;
+  if (detail) {
+    try {
+      return <AssignmentDetailPage id={decodeURIComponent(detail[1]!)} />;
+    } catch {
+      return <section><h2>Page not found</h2><p>This assignment link is malformed.</p><a href="#/assignments">Return to assignments</a></section>;
+    }
+  }
   // The assignment list is also the home page (no hash).
   if (hash === '' || hash === '#' || hash === '#/' || hash === '#/assignments' || hash === '#/assignments/') {
     return <AssignmentListPage />;

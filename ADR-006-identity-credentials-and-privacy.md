@@ -1,5 +1,7 @@
 # ADR-006: Identity, Credential Handling, Revocation and AI Data Boundary
 
+**D4 identity note (29 November 2026):** ADR-007, recorded as DL-60, supersedes Decision 1 and the no-password rationale for the D4 local planner account. All Google token, scope, revocation and AI privacy decisions in this ADR remain unchanged; Google OAuth stays deferred in D4.
+
 ## Status
 
 Accepted on 15 November 2026. Approved by the team. The approval is reported by the submitting member, and per-member sign-off lines are in Section 11 of ASRs_and_Architectural_Drivers.md. Depends on ADR-001, ADR-002 and ADR-003. Amended on 15 November 2026 (DL-17) to follow the validated PRD. The amendment was re-approved 27 November 2026 (DL-25).

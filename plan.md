@@ -1,20 +1,21 @@
 # plan.md — AI Academic Deadline Planner (D4)
 
-**Version:** v03 · **Date:** 27 November 2026
+**Version:** v04 · **Date:** 29 November 2026
 **Status:**
 - The team approved the scope, rules, setup decisions and gap resolutions on 27 November. They are recorded as DL-18 to DL-54 in `decision-log.md`.
 - The team asked the AI assistant to draft the wording of the gap resolutions (DL-44 to DL-53). The team reviews that wording at the next plan version.
-- v03 adds the contract-first foundation (DL-55) and the team assignment (DL-56).
+- v03 added the contract-first foundation (DL-55) and team assignment (DL-56).
+- v04 reconciles implementation status with the merge history and evidence. It records no new scope approval or human review decision.
 - Estimates and checkpoints are still recommendations.
 
-**Saved copies:** `plans/plan-v01.md` (v01, 26 Nov), `plans/plan-v02.md` (v02, 27 Nov) and `plans/plan-v03.md` (this version). Each meaningful change gets a new copy. D4 deducts marks for missing plan history.
+**Saved copies:** `plans/plan-v01.md` (v01, 26 Nov), `plans/plan-v02.md` (v02, 27 Nov), `plans/plan-v03.md` (v03, 27 Nov) and `plans/plan-v04.md` (this version). Each meaningful change gets a new copy. D4 deducts marks for missing plan history.
 
 > **How to read this plan.**
 > - **Approved:** decided by the team; the decision-log entry (DL-xx) is cited.
 > - **Recommendation:** advice from the AI-assisted review, not a team decision.
 > - **Blocked:** cannot start yet; the blocker is named.
 > - **Ready:** every blocking decision is approved and every dependency exists.
-> - Owners are assigned in §9 (DL-56). No item is done, tested or accepted.
+> - Owners are assigned in §9 (DL-56). Current implementation status is summarized in §6; test and review evidence remains in the evidence files.
 
 **Plain-language terms**
 - **Vertical slice:** one small feature a user can see, built through every part of the system (screen → server → logic → database).
@@ -55,6 +56,15 @@
 - **Integration check I-1** after S-03 is merged: S-09 and S-10 count as accepted only after it.
 - **Team assignment (DL-56):** Ali, Rehan, Subhan and Ahmad, with a review rotation (§9).
 - **§9 and §11 rewritten;** the statuses in §6 and §8 updated. Cost: about 1–2 extra hours of foundation work on Friday.
+
+**v04, 29 Nov (status and evidence reconciliation):**
+- **Runtime:** E-01's Workflow evidence records Docker being replaced by `embedded-postgres` for development and tests (Workflow row 5; also noted in row 21). DL-23 still names Docker; the log says that decision-log entry has not been updated.
+- **Repository recovery:** on 28 Nov, work dropped by main-branch rewrites was restored through PR #22; the earlier S-04 attempt was replaced by merged PR #23 (Workflow log, “Other evidence” / Repository recovery).
+- **Enabling work and sample data:** E-01–E-05 are merged. E-04 v2 was restored through PR #22; the seed-safety fix reached main through PR #49. The command-line double-run and `verify-demo-safety.mjs` checks on main remain NOT VERIFIED (Final Report; pending: Subhan).
+- **Review order:** S-03 (PR #10) and S-07 (PR #14) were merged before Rehan's later peer-review entries (Workflow rows 19 and 20).
+- **Decision-log additions:** DL-57 records version-checked writes; DL-58 records sample-data loading; DL-59 records E-05 shared-screen and placeholder rules.
+- **Scope delivered:** FR-01 and FR-04 AI estimation are not delivered (DL-19, DL-20). S-05, S-06, S-11, S-12, S-13, S-17 and S-18 remain deferred; S-19 remains an unbuilt reserve (DL-19).
+- **Slice status:** §6 now distinguishes merged slices, S-08's open PR #50 (status supplied by Subhan), and unmerged work. S-16 has uncommitted local work and no merge; this is not reported as merged.
 
 ## 1. Product objective
 
@@ -248,23 +258,23 @@ None of these is awaiting a decision. Where an entry has precedence, the origina
 
 - **Tier:** approved (DL-19).
 - **Est. h and Mode:** recommendations. Size: S = 4 h or less, M = 4–8 h, L = more than 8 h.
-- **Status:** nothing is "ready" yet, because no enabling work (E-01 to E-05) exists, and E-01 waits for the skill check (DL-42). With the contract-first foundation (DL-55), slices wait only for the foundation, except where the table says otherwise.
+- **Status:** the table below reflects current merge history and evidence; the plan does not treat unmerged local work as delivered.
 - **FR coverage:** ✓ = the whole FR; ◐ = part of it.
 
 | ID | Slice (what the Student can do) | Requirements | Tier | Est. h | Mode | Status (blocker) |
 |---|---|---|---|---|---|---|
-| S-01 | Enter daily study availability for 7 days | FR-03◐, BR-17, NFR-04◐ | Committed | 5–7 M | HITL | blocked: E-01, E-02, E-03 not built |
-| S-02 | Rate confidence per course (1–5) | FR-14◐, BR-16, NFR-04◐ | Committed | 3–4 S | AFK | blocked: E-04 not built |
-| S-03 | See start-by date, shortage, or "cannot be determined yet" | FR-05◐, FR-03◐, FR-06◐, FR-04◐ (manual effort), BR-04 | Committed | 8–12 L | HITL | blocked: E-04, E-05 not built (uses sample availability, so it no longer waits for S-01) |
-| S-08 | Mark Already Started / Not Started / Finished; see Submitted separately | FR-09◐, FR-10◐, FR-07◐, BR-08, BR-09 | Committed | 4–6 M | AFK | blocked: E-05 not built |
-| S-14 | Break an assignment into subtasks | FR-15✓, BR-20 | Committed | 5–7 M | AFK | blocked: E-05 not built |
-| S-15 | Time study sessions | FR-16✓, BR-21 | Committed | 6–8 M | AFK + HITL review | blocked: E-05 not built |
-| S-16 | Search, filter and sort assignments | FR-17✓ | Committed | 5–7 M | AFK | blocked: E-05 not built |
-| S-07 | Report remaining hours | FR-07◐, FR-03◐, BR-03 | Committed | 3–5 S | HITL-light | blocked: S-03 not built (same person) |
-| S-09 | Course-balance and start-by warnings | FR-08✓, BR-03, BR-10 | Committed | 6–8 M | HITL | blocked: E-04, E-05 not built (built against sample status, progress and fixture start-by dates; accepted only after I-1) |
-| S-10 | Give an undated assignment a deadline | FR-02◐, BR-02 | Committed | 3–4 S | AFK | blocked: E-04, E-05 not built (calls the placeholder recalculation; accepted only after I-1) |
-| S-04 | Shortage suggestions and adjustable allocation | FR-05◐, FR-06◐, BR-05 | Committed | 6–8 M | HITL | blocked: S-07 not built (same person) |
-| S-19 | Set a recurring weekly availability baseline | FR-03◐ (AC6), BR-17 | Reserve | 3–4 S | HITL-light | blocked: S-01 not built |
+| S-01 | Enter daily study availability for 7 days | FR-03◐, BR-17, NFR-04◐ | Committed | 5–7 M | HITL | Merged (PR #6; later restored in PR #22) |
+| S-02 | Rate confidence per course (1–5) | FR-14◐, BR-16, NFR-04◐ | Committed | 3–4 S | AFK | Merged (PR #29) |
+| S-03 | See start-by date, shortage, or "cannot be determined yet" | FR-05◐, FR-03◐, FR-06◐, FR-04◐ (manual effort), BR-04 | Committed | 8–12 L | HITL | Merged (PR #10); peer-reviewed later (Workflow row 19) |
+| S-08 | Mark Already Started / Not Started / Finished; see Submitted separately | FR-09◐, FR-10◐, FR-07◐, BR-08, BR-09 | Committed | 4–6 M | AFK | PR #50 open per Subhan; not merged |
+| S-14 | Break an assignment into subtasks | FR-15✓, BR-20 | Committed | 5–7 M | AFK | Merged (PR #19) |
+| S-15 | Time study sessions | FR-16✓, BR-21 | Committed | 6–8 M | AFK + HITL review | Merged (PR #31; fix PR #34); reviewer re-run pending (Workflow row 16) |
+| S-16 | Search, filter and sort assignments | FR-17✓ | Committed | 5–7 M | AFK | In progress locally, uncommitted; not merged |
+| S-07 | Report remaining hours | FR-07◐, FR-03◐, BR-03 | Committed | 3–5 S | HITL-light | Merged (PR #14); peer-reviewed later (Workflow row 20) |
+| S-09 | Course-balance and start-by warnings | FR-08✓, BR-03, BR-10 | Committed | 6–8 M | HITL | Merged (PR #33) |
+| S-10 | Give an undated assignment a deadline | FR-02◐, BR-02 | Committed | 3–4 S | AFK | Merged (PR #32); reviewer re-run pending (Workflow row 18) |
+| S-04 | Shortage suggestions and adjustable allocation | FR-05◐, FR-06◐, BR-05 | Committed | 6–8 M | HITL | Merged (PR #23) |
+| S-19 | Set a recurring weekly availability baseline | FR-03◐ (AC6), BR-17 | Reserve | 3–4 S | HITL-light | Not started (reserve; no merge) |
 | S-05 | AI effort estimate with "unreliable" flag | FR-04◐, FR-14◐, BR-15 | Deferred | — | — | not built (DL-19) |
 | S-06 | Re-estimate after a rating change | FR-04◐, FR-14◐ | Deferred | — | — | not built |
 | S-11 | Google sign-in and Classroom import | FR-01◐, FR-10◐, FR-14◐ | Deferred | — | — | not built |
@@ -273,7 +283,7 @@ None of these is awaiting a decision. Where an entry has precedence, the origina
 | S-17 | Phone and laptop reminders with "Got it" | FR-11✓, FR-09◐, FR-10◐, NFR-03 | Deferred | — | — | not built |
 | S-18 | Study plan in Google Calendar | FR-12✓, NFR-02◐ | Deferred | — | — | not built |
 
-Count check: 11 committed (S-01, S-02, S-03, S-04, S-07, S-08, S-09, S-10, S-14, S-15, S-16), 1 reserve (S-19) and 7 deferred, for 19 cards in total.
+Count check: 11 committed (9 merged, S-08 has open PR #50, S-16 has uncommitted local work), 1 unstarted reserve (S-19) and 7 deferred, for 19 cards in total. Only merged slices are counted as integrated.
 
 **Traceability** (deferred parts are not delivered in D4; see PRD §11)
 
@@ -416,21 +426,21 @@ Enabling work is not counted as slices.
 
 | ID | Work | Est. h | Status (blocker) |
 |---|---|---|---|
-| E-00 | Docker Desktop with PostgreSQL (DL-23) and Node LTS on every laptop; private GitHub repository with branch rules (DL-22) | 1–2 | ready |
-| SC | TypeScript skill check (DL-42): an honest team check of who can review TypeScript; record the result when the team gives it | 0.5 | ready |
-| E-01 | Walking skeleton per agent.md and DL-29, DL-44, DL-45, DL-46: `client/` and `server/src/<module>/` for the 11 modules, each with `index.ts`; Fastify; a React/Vite PWA shell; `pg` with migrations in `server/src/data-access/migrations/`; Vitest on real PostgreSQL; the `sessions` and `readOnly` export groups; `server/.dependency-cruiser.cjs` and `npm run check:boundaries`. **DL-55:** install every package the committed slices need; prepare the shared files (API route list, client navigation, Planning Core `index.ts`) with one marked line per slice | 9–13 | blocked: skill check (SC), E-00 |
-| E-02 | Demo-Student session through the Data Access Layer's `sessions` group (DL-27, DL-44) | 2–3 | blocked: E-01 not built |
-| E-03 | **Stage 3 artefacts** (D4) and the **contract** (DL-55): a data model with **every** table and column the committed slices need, a foundation migration that creates them, how rows are marked as sample data, reserved migration numbers per slice, and the name of the placeholder recalculation function; the API contract; UI wireframes (review the UI) | 4–5 | drafting can start as a document; merge after E-01 |
-| E-04 | Sample-data script `npm run seed:sample` in `server/src/data-access/seed/` (DL-28, DL-47), labelled in the UI. **DL-55:** fills every field (availability with some blank days, ratings, every status, dated progress reports) | 2–3 | blocked: E-01, E-03 not built |
-| E-05 | Read-only assignment list and detail screens, with one prepared slot per slice on the detail page (DL-55) | 2–3 | blocked: E-04 not built |
-| I-1 | **Integration check after S-03 is merged** (DL-55): re-run the S-09 and S-10 checks that need real start-by dates; confirm the placeholder recalculation is gone | 1 | blocked: S-03 not built |
+| E-00 | `embedded-postgres` for local development and tests (Workflow row 5; DL-23 still says Docker); private GitHub repository with branch rules (DL-22) | 1–2 | In use per E-01 evidence; DL-23 wording remains uncorrected |
+| SC | TypeScript skill check (DL-42): an honest team check of who can review TypeScript; record the result when the team gives it | 0.5 | NOT RECORDED (Workflow row 21) |
+| E-01 | Walking skeleton per agent.md and DL-29, DL-44, DL-45, DL-46: `client/` and `server/src/<module>/` for the 11 modules, each with `index.ts`; Fastify; a React/Vite PWA shell; `pg` with migrations in `server/src/data-access/migrations/`; Vitest on real PostgreSQL; the `sessions` and `readOnly` export groups; `server/.dependency-cruiser.cjs` and `npm run check:boundaries`. **DL-55:** install every package the committed slices need; prepare the shared files (API route list, client navigation, Planning Core `index.ts`) with one marked line per slice | 9–13 | Merged (PR #4) |
+| E-02 | Demo-Student session through the Data Access Layer's `sessions` group (DL-27, DL-44) | 2–3 | Merged; restored with the foundation in PR #22 |
+| E-03 | **Stage 3 artefacts** (D4) and the **contract** (DL-55): a data model with **every** table and column the committed slices need, a foundation migration that creates them, how rows are marked as sample data, reserved migration numbers per slice, and the name of the placeholder recalculation function; the API contract; UI wireframes (review the UI) | 4–5 | Merged; restored in PR #22; I-1 later replaced the recalculation placeholder (Workflow row 23) |
+| E-04 | Sample-data script `npm run seed:sample` in `server/src/data-access/seed/` (DL-28, DL-47), labelled in the UI. **DL-55:** fills every field (availability with some blank days, ratings, every status, dated progress reports) | 2–3 | Merged (v2 restored in PR #22; seed safety fix PR #49); command-line double run remains NOT VERIFIED |
+| E-05 | Read-only assignment list and detail screens, with one prepared slot per slice on the detail page (DL-55) | 2–3 | Merged (PR #12; restored in PR #22) |
+| I-1 | **Integration check after S-03 is merged** (DL-55): re-run the S-09 and S-10 checks that need real start-by dates; confirm the placeholder recalculation is gone | 1 | Completed; Workflow row 23 records the real R1-B recalculation and S-10 use |
 
 The feasibility checks F1, F2 and F-AI are removed (DL-20).
 
 | Required non-slice work | Notes | Est. h |
 |---|---|---|
 | plan.md versions | v01 and v02 exist. New copies after: the first loop, end of 28 Nov, feature freeze, final. | 3 |
-| README.md | Prerequisites (Docker Desktop, Node), environment file, start, test, `npm run check:boundaries`, `npm run seed:sample` | 2.5 |
+| README.md | Prerequisites (`embedded-postgres`, Node), environment file, start, test, `npm run check:boundaries`, `npm run seed:sample` | 2.5 |
 | Document updates | Record any change to DL-44 to DL-53 after the team reviews them, as new decision-log entries | 1–2 |
 | Sign-offs | ASR file §11, four lines (DL-25); record the skill-check result (DL-42) | 0.5 |
 | Evidence upkeep | `evidence/` files, filled continuously and never reconstructed at the end | 2 (plus per slice) |
@@ -443,7 +453,7 @@ The feasibility checks F1, F2 and F-AI are removed (DL-20).
 
 **Owners and the review rotation are approved (DL-56).** The schedule and checkpoints are recommendations. Up to four agent sessions are assumed (A-05).
 
-Within one slice the steps happen in order: agent → peer review and checks → Accept, Revise or Reject → merge. With the contract-first foundation (DL-55), different people's slices don't wait for each other once the foundation is merged.
+The schedule and checkpoints below are the original recommendations, not a record of completion; current slice status is in §6. Within one slice the intended steps happen in order: implementation → peer review and checks → Accept, Revise or Reject → merge. With the contract-first foundation (DL-55), different people's slices don't wait for each other once the foundation is merged.
 
 | Day | Ali | Rehan | Subhan | Ahmad |
 |---|---|---|---|---|
@@ -486,7 +496,7 @@ The reviewer runs the checks themselves and records Accept, Revise or Reject.
 **Before any feature work (the foundation):**
 1. E-00 is done on every laptop, and the skill check is done (DL-42).
 2. E-01 is merged with `npm run check:boundaries` passing, all packages installed, and the shared files prepared with one marked line per slice.
-3. E-03's contract is merged. Every table exists, and the placeholder recalculation is in Planning Core.
+3. E-03's contract is merged. Every required table exists; I-1 records that the placeholder recalculation was replaced by the real R1-B calculation (Workflow row 23).
 4. E-04's sample data fills every field. E-05's screens have one slot per slice.
 
 **Each slice touches only its own files:**

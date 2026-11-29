@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchWarnings, WARNING_LABEL, type BalanceWarning } from './api';
 
 export function WarningsPage() {
   const [warnings, setWarnings] = useState<BalanceWarning[] | null>(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let live = true;
+  const load = useCallback(() => {
+    setError('');
     fetchWarnings()
-      .then((data) => live && setWarnings(data.warnings))
-      .catch((err: Error) => live && setError(err.message));
-    return () => { live = false; };
+      .then((data) => setWarnings(data.warnings))
+      .catch((err: Error) => setError(err.message));
   }, []);
 
-  if (error) return <p role="alert">{error}</p>;
+  useEffect(() => { load(); }, [load]);
+
+  if (error) return <section><p role="alert">{error}</p><button type="button" onClick={load}>Try again</button></section>;
   if (!warnings) return <p>Loading warnings…</p>;
 
   return (

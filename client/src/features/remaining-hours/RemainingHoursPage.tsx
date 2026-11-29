@@ -15,8 +15,8 @@ interface AssignmentPlanningItem {
   title: string;
   course: { id: string; name: string };
   applicableDeadline: string | null;
-  status: string;
-  submissionStatus: string;
+  status: 'not_started' | 'already_started' | 'finished';
+  submissionStatus: 'submitted' | 'not_submitted' | 'unavailable';
   effortHours: number | null;
   effectiveEffortHours: number | null;
   state: PlanningState;
@@ -26,6 +26,12 @@ interface AssignmentPlanningItem {
   isSample: boolean;
   version: number;
 }
+
+const statusLabels: Record<AssignmentPlanningItem['status'], string> = {
+  not_started: 'Not started',
+  already_started: 'Already started',
+  finished: 'Finished'
+};
 
 interface StudentPlanResponse {
   studentId: string;
@@ -64,24 +70,28 @@ export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } =
 
   const loadPlan = useCallback(async () => {
     setLoadError(null);
-    const res = await fetch('/api/planning', { credentials: 'same-origin' });
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setLoadError(body?.error?.message ?? `Could not load planning data (HTTP ${res.status}).`);
-      return;
-    }
-    const data = (await res.json()) as StudentPlanResponse;
-    setPlan(data);
-    // Preserve existing draft values on refresh; only initialise for new assignments
-    setDrafts((prev) => {
-      const next: Record<string, string> = { ...prev };
-      for (const item of data.assignments) {
-        if (!(item.assignmentId in next)) {
-          next[item.assignmentId] = '';
-        }
+    try {
+      const res = await fetch('/api/planning', { credentials: 'same-origin' });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setLoadError(body?.error?.message ?? `Could not load planning data (HTTP ${res.status}).`);
+        return;
       }
-      return next;
-    });
+      const data = (await res.json()) as StudentPlanResponse;
+      setPlan(data);
+      // Preserve existing draft values on refresh; only initialise for new assignments
+      setDrafts((prev) => {
+        const next: Record<string, string> = { ...prev };
+        for (const item of data.assignments) {
+          if (!(item.assignmentId in next)) {
+            next[item.assignmentId] = '';
+          }
+        }
+        return next;
+      });
+    } catch {
+      setLoadError('Could not load planning data. Check your connection and try again.');
+    }
   }, []);
 
   useEffect(() => {
@@ -128,13 +138,15 @@ export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } =
       // Clear draft for this assignment after successful report
       setDrafts((prev) => ({ ...prev, [item.assignmentId]: '' }));
       await loadPlan();
+    } catch {
+      setErrors((prev) => ({ ...prev, [item.assignmentId]: 'Could not save the report. Check your connection and try again.' }));
     } finally {
       setSavingId(null);
     }
   }
 
   if (loadError) {
-    return <p role="alert">{loadError}</p>;
+    return <section><p role="alert">{loadError}</p><button type="button" onClick={() => void loadPlan()}>Try again</button></section>;
   }
 
   if (!plan) {
@@ -197,7 +209,7 @@ export function RemainingHoursPage({ assignmentId }: { assignmentId?: string } =
                       </span>
                     )}
                     <div style={{ fontSize: '0.875rem', color: '#374151', marginTop: '0.2rem' }}>
-                      Deadline: {item.applicableDeadline ?? 'None'} · Status: {item.status}
+                      Deadline: {item.applicableDeadline ?? 'None'} · Status: {statusLabels[item.status]}
                       {item.effectiveEffortHours !== null && (
                         <> · Effective effort: {item.effectiveEffortHours} h</>
                       )}

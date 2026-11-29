@@ -606,6 +606,13 @@ Rule from the ASR file: an unresolved Open Question is not approved behaviour. E
 - **Alternatives considered:** empty arrays for unbuilt parts (indistinguishable from "none"); each slot fetching only its own route (the contract already puts these parts in the detail response); a router package (a new package needs a team decision).
 - **Used by:** E-05, S-01, S-02, S-03, S-04, S-07 to S-10, S-14 to S-16.
 
+### DL-60: D4 password-backed planner accounts
+
+- **Status:** Approved by Subhan for this implementation on 29 November 2026; group review remains open. Recorded in ADR-007.
+- **Decision:** D4 supports sign-up and sign-in with a normalized email identifier and a 12–128 character password hashed with versioned scrypt (random 16-byte salt). Registration creates a non-sample Student in one Data Access transaction. Credential Handling validates and verifies credentials; failed logins return a generic response and ten consecutive failures lock the account for 15 minutes. Successful registration and login use the existing server-side application session and HttpOnly, SameSite=Lax cookie (Secure in production). The Demo Student remains available only through an explicit demo action. Password reset and email verification are not available because there is no email service; the UI must state this gap.
+- **Supersedes:** ADR-006 Decision 1 and its no-password rationale only for local D4 planner accounts. Google OAuth and the remaining decisions in ADR-006 stay deferred or unchanged.
+- **Used by:** ADR-007, migration `0015_password_accounts.sql`, Credential Handling, Data Access Layer, API Layer and PWA Client.
+
 ## Gates
 
 | Gate | What it proves | Owner ADR | If it fails | Status |

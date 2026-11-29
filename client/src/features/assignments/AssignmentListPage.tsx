@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchAssignments, formatDay, STATUS_LABEL, SUBMISSION_LABEL, type AssignmentListItem } from './api';
 import { cell, headCell, muted, sampleBadge, table } from './styles';
 
@@ -7,15 +7,15 @@ export function AssignmentListPage() {
   const [items, setItems] = useState<AssignmentListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let live = true;
+  const load = useCallback(() => {
+    setError(null);
+    setItems(null);
     fetchAssignments()
-      .then((list) => live && setItems(list))
-      .catch((err: Error) => live && setError(err.message));
-    return () => {
-      live = false;
-    };
+      .then(setItems)
+      .catch((err: Error) => setError(err.message));
   }, []);
+
+  useEffect(() => { load(); }, [load]);
 
   const anySample = items?.some((a) => a.isSample) ?? false;
 
@@ -29,7 +29,7 @@ export function AssignmentListPage() {
       )}
       {/* [S-16] Search, filter & sort controls */}
 
-      {error && <p role="alert">Could not load assignments: {error}</p>}
+      {error && <><p role="alert">Could not load assignments: {error}</p><button type="button" onClick={load}>Try again</button></>}
       {!items && !error && <p>Loading…</p>}
       {items && items.length === 0 && <p>No assignments.</p>}
       {items && items.length > 0 && (
