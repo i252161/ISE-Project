@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchAssignments, formatDay, STATUS_LABEL, SUBMISSION_LABEL, type AssignmentListItem } from './api';
 import { cell, headCell, muted, sampleBadge, table } from './styles';
+import { SearchControls } from '../search/SearchControls'; // [S-16] search, filter & sort
 
 /** E-05 read-only assignment list (wireframes.md §3). S-16 adds search, filters and sort above the table. */
 export function AssignmentListPage() {
@@ -27,11 +28,11 @@ export function AssignmentListPage() {
       {anySample && (
         <p style={muted}>These courses and assignments are made-up sample data. They are not from Google Classroom.</p>
       )}
-      {/* [S-16] Search, filter & sort controls */}
+      {items && <SearchControls items={items} onResults={setItems} />}{/* [S-16] Search, filter & sort controls */}
 
       {error && <p role="alert">Could not load assignments: {error}</p>}
       {!items && !error && <p>Loading…</p>}
-      {items && items.length === 0 && <p>No assignments.</p>}
+      {items && items.length === 0 && <p>No assignments to show.</p>}
       {items && items.length > 0 && (
         <>
           <p style={muted}>{items.length} assignments, sorted by deadline (no deadline last).</p>
